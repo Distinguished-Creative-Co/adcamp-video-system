@@ -8,6 +8,8 @@
     python3 scripts/my_styles.py save <style> --from-reel <reel>     the reel's dialed-in look becomes the style's
     python3 scripts/my_styles.py save "<name>" --from-picks           the Picker's mix (styles/picks.json) as a style
     python3 scripts/my_styles.py default <style>                     plain "make a reel" uses it
+    python3 scripts/my_styles.py slowzoom <style> on|off [--reel <name>]   Slow Zoom in every video of that look (or not),
+                                                     the next start page in it opens on the same, --reel puts it on that video too
     python3 scripts/my_styles.py rename <style> "<new name>"
     python3 scripts/my_styles.py retire <style>                      hidden from the list, kept on disk
     python3 scripts/my_styles.py last                                what the last finished video used (or "LAST none")
@@ -120,7 +122,7 @@ def from_picks(name, dflt):
                   parts={k: v for k, v in (pk.get('parts') or {}).items() if k not in retired} or None)
         print('my_styles: left out %s: retired, no longer offered for new videos' % ', '.join(L.RETIRED_EFFECTS.get(k) or k.replace('-', ' ').title() for k in retired))
     # full screen with words behind them, so any picked effect has room (studio's windows would hide most of them)
-    st.update({'base': 'hype', 'captionStyle': pk['captionStyle'], 'zooms': 'none',
+    st.update({'base': 'hype', 'captionStyle': pk['captionStyle'], 'zooms': 'slow' if pk.get('slowZoom') else 'none',
                'effects_allowed': pk.get('effects') or [], 'effect_parts': pk.get('parts'),
                'transitions_allowed': pk.get('transitions') or []})
     if st['transitions_allowed']:
@@ -132,7 +134,8 @@ def from_picks(name, dflt):
         cat = {}
     nm = lambda group, k: next((x['name'] for x in cat.get(group, []) if x.get('key') == k), k.replace('-', ' '))  # noqa: E731
     fx = [nm('effects', k) for k in st['effects_allowed']]
-    st['feel'] = 'Your mix from the Picker: %s captions%s.' % (nm('captions', st['captionStyle']), ' with ' + ', '.join(fx) if fx else '')
+    st['feel'] = 'Your mix from the Picker: %s captions%s%s.' % (nm('captions', st['captionStyle']), ' with ' + ', '.join(fx) if fx else '',
+                                                              ', and a slow zoom on each wide part' if pk.get('slowZoom') else '')
     md = os.path.join(L.style_dir(slug), 'style.md')
     if os.path.exists(md):
         txt = open(md).read()
@@ -146,9 +149,66 @@ def from_picks(name, dflt):
     write(st)
     if not dflt:
         json.dump({'default': st['slug']}, open(L.defaults_path(), 'w'))
+    import start_page
+    start_page.set_look_pick(st['slug'], st['zooms'] == 'slow')   # the next start page in this look opens on its setting
     print('my_styles: saved the Picker mix as "%s": %s captions, effects %s, transitions %s%s' % (
         name, st['captionStyle'], ', '.join(st['effects_allowed']) or 'none', ', '.join(st['transitions_allowed']) or 'none',
         ' (now the default)' if not dflt else ''))
+
+
+SZ_FEEL = ' With a slow zoom on each wide part.'
+SZ_MD = '- Slow Zoom in every video: a slow move on each wide part, shots already close to the camera stay still.\n'
+
+
+def slowzoom(st, a):
+    """Slow Zoom in every video of a look, or out again. The look's zooms, its feel and style.md, and the start page's
+    pick for it change together (start_page.set_look_pick), and --reel <name> puts it on that video now."""
+    import start_page
+    want = a[2] if len(a) > 2 else ''
+    if want not in ('on', 'off'):
+        sys.exit('my_styles: slowzoom takes on or off')
+    on = want == 'on'
+    reel = a[a.index('--reel') + 1] if '--reel' in a and a.index('--reel') + 1 < len(a) else None
+    if st.get('builtin'):
+        if on:
+            sys.exit('my_styles: %s is built in and stays as it is. Make their own copy first: my_styles.py new "<name>" --like %s, '
+                     'then my_styles.py default and slowzoom on that copy.' % (safe_name(st), st['slug']))
+        was_pick = (start_page.last_picks()['looks'].get(st['slug']) or {}).get('slowZoom') is True
+        import slow_zooms
+        was_video = bool(reel and slow_zooms.read_state(reel).get('on'))
+        start_page.set_look_pick(st['slug'], False)
+        if reel:
+            start_page.remember('slowZoom', False, reel)
+        done = (['took Slow Zoom off %s' % reel] if was_video else []) + (
+            ['switched its next start page from Slow Zoom to Still camera'] if was_pick else [])
+        print('SLOWZOOM NOTHING SAVED %s: a starter look never has Slow Zoom saved in it. %s' % (
+            safe_name(st), ('Changed: ' + ', and '.join(done) + '.') if done else
+            'Nothing changed: the video in progress had no Slow Zoom and its next start page already opens on Still camera.'))
+        return
+    if on:
+        st['zooms'] = 'slow'
+        if SZ_FEEL.strip() not in (st.get('feel') or ''):
+            st['feel'] = (st.get('feel') or '').rstrip() + SZ_FEEL
+    else:
+        was = st.get('zooms') == 'slow'
+        st['zooms'] = 'keys' if (st.get('started_from') or '').lower() == 'big energy' else 'none'
+        st['feel'] = (st.get('feel') or '').replace(SZ_FEEL, '').replace(SZ_FEEL.strip(), '').rstrip()
+        if not was:
+            print('my_styles: %s had no Slow Zoom saved, nothing to take out of the look' % st['name'])
+    errs = L.check(st)
+    if errs:
+        sys.exit('my_styles: not changed: ' + '; '.join(errs))
+    st['updated'] = datetime.date.today().isoformat()
+    write(st)
+    md = os.path.join(L.style_dir(st['slug']), 'style.md')
+    if os.path.exists(md):
+        txt = open(md).read().replace(SZ_MD, '')
+        open(md, 'w').write(txt.rstrip('\n') + '\n' + (SZ_MD if on else ''))
+    start_page.set_look_pick(st['slug'], on)
+    if reel:
+        start_page.remember('slowZoom', on, reel)
+    print('SLOWZOOM %s %s: every video in it %s, and its next start page opens on %s' % (
+        'ON' if on else 'OFF', st['name'], 'gets Slow Zoom' if on else 'keeps its own camera', 'Slow Zoom' if on else 'Still camera'))
 
 
 def safe_name(st):
@@ -279,6 +339,8 @@ def main():
         json.dump(dict({'default': st['slug']}, **({'by_name': True} if st.get('hidden') else {})), open(L.defaults_path(), 'w'))
         print('my_styles: "%s" is the default now' % safe_name(st))
         return
+    if cmd == 'slowzoom':
+        return slowzoom(st, a)
     if st.get('builtin'):
         sys.exit('my_styles: %s is built in and stays as it is. Make your own: my_styles.py new "<name>"' % safe_name(st))
     if cmd == 'save':

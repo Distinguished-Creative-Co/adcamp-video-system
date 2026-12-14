@@ -110,6 +110,8 @@ def main():
 
     def remap_timed(e):   # words behind, inserts and effects: their own frames and every timed element inside
         e = json.loads(json.dumps(e))
+        if isinstance(e.get('dur'), int) and isinstance(e.get('at'), (int, float)):   # a slow zoom: its end moves with the cut
+            e['dur'] = max(1, int(remap(e['at'] + e['dur'])) - int(remap(e['at'])))
         for fld in ('in', 'out', 'at', 'strikeAt'):
             if isinstance(e.get(fld), (int, float)):
                 e[fld] = remap(e[fld])

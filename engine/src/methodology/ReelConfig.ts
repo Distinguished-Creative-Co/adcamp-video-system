@@ -93,7 +93,7 @@ export type Effect =
   | (FxBase & { kind: 'pie'; pct: number; value?: string; label: string })
   | (FxBase & { kind: 'list-tracker'; title: string; items: { t: string; at: Frame }[] })   // a header that steps through a list and stays up
   | (FxBase & { kind: 'snap-zoom'; at: Frame; scale?: number })                         // creep in, then snap tighter on the word at `at`
-  | (FxBase & { kind: 'quote-card'; text: string; who?: string })                        // words someone said, typed on in quote marks
+  | (FxBase & { kind: 'quote-card'; text: string; who?: string; y?: number })                        // words someone said, typed on in quote marks
   | (FxBase & { kind: 'pinned-line'; text: string; y?: number; point?: 'down' })        // one short line pinned at the top (steps aside for other top-band effects); y: its centre, canvas px; point "down": a bouncing arrow instead of the dot
   | (FxBase & { kind: 'cover-story'; title: string; lines?: string[]; strap?: string })  // the frame as a magazine cover
   | (FxBase & { kind: 'highlighter'; src: string; w: number; h: number; source: string; mark: { x: number; y: number; w: number; h: number }; markAt?: number; push?: boolean })
@@ -126,14 +126,16 @@ export const graphicWords = (c: ReelConfig, frame: number): string[] => {
   }
   return out;
 };
-/** Camera punch from cfg.zooms at `frame`: eases to each entry's scale over 4 frames, holds. */
+/** Camera punch from cfg.zooms at `frame`: eases to each entry's scale over 4 frames, holds. A slow zoom (dur over 4
+ *  frames, scripts/slow_zooms.py) eases in and out over its dur instead, from `from` when it is set (so a picture join
+ *  can start a move at its own scale). An entry without dur or from is the 4-frame punch, unchanged. */
 export const zoomAt = (c: ReelConfig, frame: number) => {
   const z = c.zooms ?? [];
-  let prev = 1, cur = 1, at = -1;
-  for (const e of z) { if (e.at > frame) break; prev = cur; cur = e.scale; at = e.at; }
+  let prev = 1, cur = 1, at = -1, dur = 4;
+  for (const e of z) { if (e.at > frame) break; prev = e.from ?? cur; cur = e.scale; at = e.at; dur = e.dur ?? 4; }
   if (at < 0) return 1;
-  const p = Math.min(1, (frame - at) / 4);
-  return prev + (cur - prev) * (1 - Math.pow(1 - p, 3));
+  const p = Math.min(1, (frame - at) / dur);
+  return prev + (cur - prev) * (dur > 4 ? p * p * (3 - 2 * p) : 1 - Math.pow(1 - p, 3));
 };
 /** Second framing at this frame: 1 on the first take, framing.tight on the next, alternating at
  *  every picture join. 1 when the reel has no framing or no join list. */
@@ -206,7 +208,7 @@ export type ReelConfig = {
   captionStyle?: 'lines' | 'punch' | 'dynamic' | 'word' | 'bigword' | 'pill' | 'editorial' | 'steps';   // dynamic: stacked two-font captions, key word in the accent serif. word: one word at a time. bigword, pill, editorial, steps: CaptionStyles.tsx
   look?: Look;                         // a saved style's type and color (my_styles.py), see CaptionLook
   captionAccent?: 'playfair' | 'instrument' | 'dmserif' | 'fraunces';   // accent serif for dynamic captions (default: brand.json serif)
-  zooms?: { at: Frame; scale: number }[];      // punch-in camera moves in full-screen shots (scale holds until the next entry)   // lines: short lines (default). punch: 1-2 words at a time, bigger
+  zooms?: { at: Frame; scale: number; dur?: number; from?: number }[];      // punch-in camera moves in full-screen shots (scale holds until the next entry). dur (frames, over 4): a slow zoom, eased over dur. from: its start scale   // lines: short lines (default). punch: 1-2 words at a time, bigger
   music?: string | null | false;       // pin a bed from sounds.json music_beds (else least recently used); false = no bed at all
   musicUnderLu?: number;               // this reel's bed level, LU under the voice (overrides sounds.json music_under_voice_lu)
   sfx?: false;                         // no cue sounds on this reel (a saved style's choice; mix_master.py)
@@ -286,6 +288,9 @@ export const validateReel = (c: ReelConfig): void => {
   (c.zooms ?? []).forEach((z, i, a) => {
     if (z.scale < 1 || z.scale > 1.35) fail(id, `zoom ${i} scale must be 1-1.35`);
     if (z.at < 0 || z.at >= c.frames || (i && z.at <= a[i - 1].at)) fail(id, `zoom ${i} frames must rise inside the reel`);
+    if (z.from !== undefined && (z.from < 1 || z.from > 1.35)) fail(id, `zoom ${i} from must be 1-1.35`);
+    if (z.dur !== undefined && (!Number.isInteger(z.dur) || z.dur < 1 || z.at + z.dur > (i + 1 < a.length ? a[i + 1].at : c.frames)))
+      fail(id, `zoom ${i} dur is whole frames, at least 1, and ends by the next zoom (or the reel's end)`);
   });
   if (c.grade) {
     const g = c.grade, inR = (v: number | undefined, lo: number, hi: number) => v === undefined || (v >= lo && v <= hi);
@@ -440,6 +445,7 @@ export const validateReel = (c: ReelConfig): void => {
     }
     if (e.kind === 'snap-zoom' && (e.at <= e.in || e.at >= e.out || (e.scale ?? 1.15) < 1.05 || (e.scale ?? 1.15) > 1.3)) fail(id, `effect ${i}: snap-zoom snaps inside it, scale 1.05-1.3`);
     if (e.kind === 'quote-card' && (!e.text.trim() || e.text.length > 90)) fail(id, `effect ${i}: quote-card text is 1-90 characters`);
+    if (e.kind === 'quote-card' && e.y !== undefined && (e.y < 40 || e.y > 1080)) fail(id, `effect ${i}: quote-card y (the card's top, canvas px) is 40-1080, so the 520px card stays clear of the bottom UI`);
     if (e.kind === 'pinned-line' && (!e.text.trim() || e.text.length > 40)) fail(id, `effect ${i}: pinned-line is 1-40 characters`);
     if (e.kind === 'pinned-line' && e.point !== undefined && e.point !== 'down') fail(id, `effect ${i}: pinned-line point is "down" or left out`);
     if ((e.kind === 'pinned-line' || e.kind === 'note-wall') && e.y !== undefined && (e.y < 150 || e.y > 1600)) fail(id, `effect ${i}: ${e.kind} y (its centre) must be 150-1600`);

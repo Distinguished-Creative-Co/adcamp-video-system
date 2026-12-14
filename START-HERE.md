@@ -114,6 +114,8 @@ Tell Claude what to change in plain words, with a time from the draft when it he
 - "Move the big words behind my head up." (Or down.)
 - "Take out the effect at 0:15." Or "Move it to when I say ___."
 - "Less zooming."
+- "Add slow zooms." (Or "take the slow zoom off".) The video you're on only.
+- "Slow zoom in every video." (Or "stop using slow zoom in every video".)
 - "Make the music quieter." (Or louder.)
 - "Turn off the pop sounds." (Or any other sound effect.)
 - "Make the colors warmer." (Or brighter, moodier, more cinematic.)

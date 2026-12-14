@@ -90,12 +90,12 @@ export const QuoteCard: React.FC<{ fx: Extract<Effect, { kind: 'quote-card' }>; 
   const shown = Math.floor(clamp01((lf - 6) / Math.max(fx.text.length / 1.6, 1)) * fx.text.length);
   const size = Math.min(56, 660 / (face.width * Math.sqrt(fx.text.length * 9)));
   return (
-    <Plate lf={lf} len={len}>
+    <Plate lf={lf} len={len} top={fx.y}>
       <div style={{ fontFamily: face.family, fontStyle: 'italic', fontWeight: face.weight, fontSize: 130, lineHeight: 0.7, color: ACCENT_ON_FOOTAGE, height: 70 }}>&ldquo;</div>
       <div style={{ fontFamily: face.family, fontStyle: 'italic', fontWeight: face.weight, fontSize: size, lineHeight: 1.22, color: '#fff', minHeight: 280 }}>
         {fx.text.slice(0, shown)}<span style={{ opacity: 0 }}>{fx.text.slice(shown)}</span>
       </div>
-      {fx.who ? <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 26, color: 'rgba(255,255,255,0.62)', marginTop: 10 }}>{fx.who}</div> : null}
+      {fx.who ? <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30, color: 'rgba(255,255,255,0.86)', marginTop: 10 }}>{fx.who}</div> : null}
     </Plate>
   );
 };

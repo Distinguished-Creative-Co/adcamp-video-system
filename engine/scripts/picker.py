@@ -21,7 +21,7 @@ on 127.0.0.1, only to requests addressed to this computer, and serves only the p
 styles/picks.json:
     {"mode": "style" | "mix", "style": "<slug>" | null, "captionStyle": "<key>" | null,
      "effects": ["<key>", ...], "parts": null | {"<effect key>": ["hook", "middle", "end"]},
-     "transitions": ["<key>", ...], "fonts": null | {"key": "pair-N", "sans": "<sans>", "serif": "<serif>"},
+     "transitions": ["<key>", ...], "slowZoom": true | false, "fonts": null | {"key": "pair-N", "sans": "<sans>", "serif": "<serif>"},
      "updated": "<ISO time>"}
 A "style" pick names a ready style (built in or saved). A "mix" pick is turned into a saved style with
 scripts/my_styles.py save "<name>" --from-picks. A font pick (either mode) goes into src/brand.json, so every
@@ -88,7 +88,7 @@ def clean(p):
     mode = p.get('mode')
     if mode not in ('style', 'mix'):
         raise ValueError('mode must be style or mix')
-    out = {'mode': mode, 'style': None, 'captionStyle': None, 'effects': [], 'parts': None, 'transitions': [], 'fonts': None}
+    out = {'mode': mode, 'style': None, 'captionStyle': None, 'effects': [], 'parts': None, 'transitions': [], 'slowZoom': False, 'fonts': None}
     if p.get('fonts'):
         pair = next((f for f in cat.get('fonts', []) if f['key'] == p['fonts']), None)
         if not pair:
@@ -105,6 +105,7 @@ def clean(p):
         # a retired effect (Word Stamp, Cover Story) stays in the pick, so my_styles.py names it and refuses a mix of only those
         out['effects'] = [k for k in p.get('effects') or [] if k in keys['effects'] or k in L.RETIRED_EFFECTS]
         out['transitions'] = [k for k in p.get('transitions') or [] if k in keys['transitions']]
+        out['slowZoom'] = p.get('slowZoom') is True
         parts = p.get('parts')
         if isinstance(parts, dict):
             out['parts'] = {k: [x for x in v if x in PARTS] for k, v in parts.items() if k in out['effects'] and isinstance(v, list) and v}
@@ -180,9 +181,9 @@ def saved_line(picks):
     fonts = picks['fonts']['key'] if picks['fonts'] else 'none'
     if picks['mode'] == 'style':
         return 'PICKS SAVED %s mode=style style=%s fonts=%s' % (os.path.relpath(PICKS, ROOT), picks['style'], fonts)
-    return 'PICKS SAVED %s mode=mix captions=%s effects=%s transitions=%s parts=%s fonts=%s' % (
+    return 'PICKS SAVED %s mode=mix captions=%s effects=%s transitions=%s slowzoom=%s parts=%s fonts=%s' % (
         os.path.relpath(PICKS, ROOT), picks['captionStyle'], ','.join(picks['effects']) or 'none',
-        ','.join(picks['transitions']) or 'none', parts, fonts)
+        ','.join(picks['transitions']) or 'none', 'on' if picks.get('slowZoom') else 'off', parts, fonts)
 
 
 def main():

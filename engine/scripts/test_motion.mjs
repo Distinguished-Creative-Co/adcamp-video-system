@@ -16,12 +16,12 @@ if (given && !existsSync(path.join(root, 'src/methodology/reels', given + '.conf
 const base = given || ['zz-avs-sample-clean-talk', 'sample', 'zz-avs-sample'].find((b) => existsSync(path.join(root, 'src/methodology/reels', b + '.config.ts')));
 const entry = `
 import * as L from './src/methodology/layout';
-import { validateReel } from './src/methodology/ReelConfig';
+import { validateReel, zoomAt } from './src/methodology/ReelConfig';
 ${base ? `import cfg from './src/methodology/reels/${base}.config';` : 'const cfg = null;'}
-export { L, validateReel, cfg };
+export { L, validateReel, zoomAt, cfg };
 `;
 const out = await build({ stdin: { contents: entry, resolveDir: root, loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', write: false, logLevel: 'silent' });
-const { L, validateReel, cfg } = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
+const { L, validateReel, zoomAt, cfg } = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); };
@@ -125,6 +125,22 @@ for (let lf = 1; lf < 900; lf++) {
 const sw = Array.from({ length: 300 }, (_, i) => L.drift(40 + i).scale);
 check(Math.max(...sw) - Math.min(...sw) > L.DRIFT_SCALE * 0.8, 'drift never really moves');
 
+// 3b. zoomAt (AVS 2.2.5 Slow Zoom): an entry without dur is the old 4-frame punch, number for number. A slow zoom (dur
+// over 4) starts where it says, eases in and out with no jump, never overshoots, and lands on its scale at its dur
+{
+  const punch = (z, f) => { let prev = 1, cur = 1, a = -1; for (const e of z) { if (e.at > f) break; prev = cur; cur = e.scale; a = e.at; }
+    if (a < 0) return 1; const p = Math.min(1, (f - a) / 4); return prev + (cur - prev) * (1 - Math.pow(1 - p, 3)); };
+  const keys = [{ at: 30, scale: 1.15 }, { at: 70, scale: 1 }, { at: 71, scale: 1.2 }, { at: 120, scale: 1 }];
+  for (let f = 0; f < 200; f++) check(Math.abs(zoomAt({ zooms: keys }, f) - punch(keys, f)) < 1e-12, `zoomAt punch changed at frame ${f}`);
+  const slow = [{ at: 0, scale: 1.07, from: 1, dur: 120 }, { at: 120, scale: 1, from: 1.07, dur: 90 }, { at: 210, scale: 1, from: 1 }];
+  const zs = Array.from({ length: 300 }, (_, f) => zoomAt({ zooms: slow }, f));
+  check(Math.abs(zs[0] - 1) < EPS && Math.abs(zs[120] - 1.07) < EPS && Math.abs(zs[210] - 1) < EPS, 'slow zoom does not start or land where it says');
+  check(zs.every((v) => v >= 1 - EPS && v <= 1.07 + EPS), 'slow zoom overshoots its scales');
+  for (let f = 1; f < 300; f++) check(Math.abs(zs[f] - zs[f - 1]) < 0.002, `slow zoom jumps at frame ${f}`);
+  check(Math.abs(zs[1] - zs[0]) < Math.abs(zs[60] - zs[59]) / 4, 'slow zoom does not ease in');
+  check(zs.slice(210).every((v) => Math.abs(v - 1) < EPS), 'a hold after a slow zoom moves');
+}
+
 // 4. the validator: a focus outside the shot and a non-boolean push are refused, good ones pass
 let at = -1;
 const shot = { src: 'proof/kinds-test.png', w: 1080, h: 1600, source: 'a test capture' };
@@ -157,6 +173,12 @@ if (cfg && at < 0) {
   ];
   for (const g of good) { const r = tryV(withFx(g)); check(r === '', `validator refuses a good ${g.kind} at ${at}: ${r}`); }
   for (const [b, want] of bad) { const r = tryV(withFx(b)); check(r.includes(want), `validator lets through ${JSON.stringify(b)} (got: ${r || 'pass'})`); }
+  // Slow Zoom entries on the base reel: a good pair passes, a dur running past the next zoom or a from out of range fails
+  const z = (zooms) => tryV({ ...cfg, zooms });
+  check(z([{ at: 10, scale: 1.07, from: 1, dur: 60 }, { at: 70, scale: 1, from: 1.07, dur: 60 }]) === '', `validator refuses a good slow zoom: ${z([{ at: 10, scale: 1.07, from: 1, dur: 60 }])}`);
+  check(z([{ at: 10, scale: 1.07, dur: 80 }, { at: 70, scale: 1 }]).includes('ends by the next zoom'), 'validator lets a slow zoom run past the next one');
+  check(z([{ at: 10, scale: 1.07, from: 1.5, dur: 30 }]).includes('from must be 1-1.35'), 'validator lets a slow zoom start out of range');
+  check(z([{ at: 10, scale: 1.07, dur: 2.5 }]).includes('dur is whole frames'), 'validator lets a part-frame dur through');
 } else {
   console.log('  (no base reel: validator checks skipped)');
 }
@@ -166,4 +188,4 @@ if (fails.length) {
   for (const f of [...new Set(fails)].slice(0, 20)) console.log('  - ' + f);
   process.exit(1);
 }
-console.log(`test_motion: PASS (${cases} push cases, drift over 900 frames, pushWindow, validator${cfg && at >= 0 ? ' on ' + base + ' at frame ' + at : ' skipped'})`);
+console.log(`test_motion: PASS (${cases} push cases, drift over 900 frames, pushWindow, slow zoom, validator${cfg && at >= 0 ? ' on ' + base + ' at frame ' + at : ' skipped'})`);

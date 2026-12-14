@@ -42,7 +42,13 @@
   <section class="pick-sec" aria-labelledby="h-more">
     <p class="step">Step 5</p>
     <h2 id="h-more">The rest</h2>
+    <p class="note">Slow Zoom moves the camera slowly in on one part of your video and back out on the next, for a little life in a calm video. It takes the place of the quick zoom at the start, the slightly closer look on every other cut, and any zooms on key words. Parts where you're already close to the camera stay still. Your next video starts on the same choice.</p>
+    <p class="note" id="lookzoom" hidden>Your look has Slow Zoom on. Picking Still camera here keeps it off for your next videos too.</p>
     <div class="rows">
+      <div role="radiogroup" aria-label="Camera" class="ways" id="slowzoom">
+        <button type="button" data-v="off" aria-pressed="true">Still camera</button>
+        <button type="button" data-v="on" aria-pressed="false">Slow Zoom</button>
+      </div>
       <div role="radiogroup" aria-label="This video is" class="ways" id="placement">
         <button type="button" data-v="organic" aria-pressed="true">Regular post</button>
         <button type="button" data-v="paid" aria-pressed="false">Paid ad</button>
@@ -71,7 +77,7 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var C = JSON.parse($('avs-start').textContent);
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-  var S = { captionStyle: C.picks.captionStyle, effects: {}, placement: C.picks.placement || 'organic', music: C.picks.music || 'none', color: C.picks.color || 'natural' };
+  var S = { captionStyle: C.picks.captionStyle, effects: {}, placement: C.picks.placement || 'organic', music: C.picks.music || 'none', color: C.picks.color || 'natural', slowZoom: C.picks.slowZoom === true };
   (C.picks.effects || []).forEach(function (k) { S.effects[k] = true; });
   var playing = null, names = {};
   var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
@@ -113,7 +119,7 @@
   function summary() {
     var fx = picked().map(function (k) { return names[k]; });
     var bits = [(names[S.captionStyle] || 'No') + ' captions', fx.length ? fx.join(', ') : 'no effects', (names['color:' + S.color] || 'Natural') + ' color',
-      S.placement === 'paid' ? 'paid ad' : 'regular post', S.music === 'none' ? 'no music' : 'music: ' + (S.music || 'pick a vibe')];
+      S.slowZoom ? 'slow zoom' : 'still camera', S.placement === 'paid' ? 'paid ad' : 'regular post', S.music === 'none' ? 'no music' : 'music: ' + (S.music || 'pick a vibe')];
     $('sum').innerHTML = esc(bits[0]) + '<small>' + esc(bits.slice(1).join(', ')) + '</small>';
     S.said = bits.join(', ');
     $('start').disabled = !S.captionStyle;
@@ -176,6 +182,9 @@
     });
   }
   function setWay(id, v) { $(id).querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === v ? 'true' : 'false'); }); }
+  setWay('slowzoom', S.slowZoom ? 'on' : 'off');
+  if (C.lookSlowZoom) $('lookzoom').removeAttribute('hidden');
+  ways('slowzoom', 'slowZoom', function (v) { S.slowZoom = v === 'on'; summary(); });
   setWay('placement', S.placement);
   ways('placement', 'placement', function (v) { S.placement = v; summary(); });
   if (S.music !== 'none') { setWay('musicway', 'vibe'); $('vibe').hidden = false; $('vibe').value = S.music; }
@@ -184,7 +193,7 @@
   refreshFx();
 
   function body() {
-    return { captionStyle: S.captionStyle, effects: picked(), placement: S.placement, music: S.music || 'none', color: S.color, look: C.picks.look || null,
+    return { captionStyle: S.captionStyle, effects: picked(), placement: S.placement, music: S.music || 'none', color: S.color, slowZoom: S.slowZoom, look: C.picks.look || null,
       script: $('noscript').checked ? '' : $('script').value, noScript: $('noscript').checked, video: C.video || null };
   }
   function done(msg) {

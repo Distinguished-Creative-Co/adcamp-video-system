@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The start page: every video begins here, beside the chat, before anything is cut. The member picks a caption style
 (8, each playing), 2 to 4 effects (20, each playing, in three groups by what they need), pastes a script or lets Claude
-write it from what they said, and sets regular post or paid ad and a music vibe. Prefilled from last time, so a
+write it from what they said, and sets Slow Zoom on or off, regular post or paid ad and a music vibe. Prefilled from last time, so a
 video like the last one is one press of Start.
 
     python3 scripts/start_page.py build [--video <file>] [--script <file>] [--look <look>]   writes qa/start/ (pane.html, index.html)
@@ -9,8 +9,11 @@ video like the last one is one press of Start.
     python3 scripts/start_page.py read '<the start/current document as JSON>'   checks the picks, keeps them for this video
     python3 scripts/start_page.py read --file <file>   the same, from the document saved to a file (use this one)
     python3 scripts/start_page.py read --last [--look <look>] [--script <file>]   "same as last time" or "just go"
-    python3 scripts/start_page.py remember --reel <name> --color <key> | --captions <key>
+    python3 scripts/start_page.py remember [--reel <name>] --color <key> | --captions <key>
+    python3 scripts/start_page.py remember --reel <name> --slow-zoom on|off     this video only (every video: my_styles.py slowzoom)
                                                   a change after Start: kept for that video and next time's prefill
+                                                  (a color or Slow Zoom goes on the video now). Slow Zoom is that
+                                                  video only and never moves the next start page
     python3 scripts/start_page.py use <name>      after naming the video: qa/<name>/start.json, script/<name>.txt
     python3 scripts/start_page.py apply <name>    after the first build in their look: their caption style, and the
                                                   effects to place (printed for the effects pass)
@@ -116,8 +119,12 @@ def prefill(look=None):
     last = last_picks()
     fx = first_ticks(look)
     p = {'captionStyle': st.get('captionStyle') or 'lines', 'effects': fx, 'look': st.get('slug'),   # no caption style of its own (cards and panels): the build's own, lines
-         'placement': last.get('placement', 'organic'), 'music': last.get('music', 'none'), 'color': last.get('color', 'natural')}
+         'placement': last.get('placement', 'organic'), 'music': last.get('music', 'none'), 'color': last.get('color', 'natural'),
+         'slowZoom': st.get('zooms') == 'slow'}   # Slow Zoom: off unless their look has it. The per-look pick below is the
+    # last start page's choice, or the look's setting when it last changed (set_look_pick), so the two never disagree
     mine = last['looks'].get(st.get('slug')) or {}
+    if isinstance(mine.get('slowZoom'), bool):
+        p['slowZoom'] = mine['slowZoom']
     if mine.get('captionStyle'):
         p['captionStyle'] = mine['captionStyle']
         kept = [k for k in mine.get('effects') or [] if k in fx_keys][:MAX_FX]
@@ -161,7 +168,7 @@ def state(video=None, script=None, look=None):
     return {'captions': cat['captions'], 'groups': groups, 'max': MAX_FX, 'picks': prefill(look), 'look': name or 'Clean Talk',
             'colors': colors(os.path.join(OUT, 'this-video.jpg') if video else None),
             'video': os.path.basename(video) if video else None, 'thumb': 'this-video.jpg' if video else None,
-            'script': script or ''}
+            'script': script or '', 'lookSlowZoom': st.get('zooms') == 'slow'}   # the line by the switch: their look has it saved
 
 
 def page(st):
@@ -232,6 +239,7 @@ def clean(p):
         raise ValueError('pick one of the color looks')
     look = p.get('look') if L.by_slug(p.get('look') or '') else None
     return {'captionStyle': p['captionStyle'], 'effects': fx, 'placement': placement, 'music': music, 'color': lut, 'look': look,
+            'slowZoom': p.get('slowZoom') is True,
             'script': script if not p.get('noScript') else '', 'dropped': dropped, 'ticked': ticked, 'retired': retired,
             'at': datetime.datetime.now().astimezone().isoformat(timespec='seconds')}
 
@@ -243,12 +251,22 @@ def names():
 
 def saved_line(p):
     cn, fn = names()
-    return 'START SAVED captions=%s (%s) effects=%s (%s) color=%s placement=%s music=%s script=%s%s' % (
+    return 'START SAVED captions=%s (%s) effects=%s (%s) color=%s slowzoom=%s placement=%s music=%s script=%s%s' % (
         p['captionStyle'], cn.get(p['captionStyle']), ','.join(p['effects']) or 'none', ', '.join(fn.get(k, k) for k in p['effects']) or 'none',
-        p.get('color', 'natural'), p['placement'], p['music'], ('%d words, first line: %s' % (len(p['script'].split()), p['script'].splitlines()[0][:80])) if p['script'] else 'none',
+        p.get('color', 'natural'), 'on' if p.get('slowZoom') else 'off', p['placement'], p['music'], ('%d words, first line: %s' % (len(p['script'].split()), p['script'].splitlines()[0][:80])) if p['script'] else 'none',
         (', dropped for a paid ad: %s' % ', '.join(fn.get(k, k) for k in p['dropped'])) if p['dropped'] else '') + (
         (', %s' % L.retired_note(p['retired'])) if p.get('retired') else '') + (
         ', needs a screenshot from them: %s' % ', '.join(fn.get(k, k) for k in p['effects'] if k in NEEDS_SHOT) if any(k in NEEDS_SHOT for k in p['effects']) else '')
+
+
+def set_look_pick(slug, on):
+    """The one rule for Slow Zoom: whenever a look's own setting changes ("slow zoom in every video", its undo, a Picker
+    mix saved with it), that look's start-page pick changes to match, so the next start page in it opens on the look's
+    setting. A per-video change (remember --reel) never comes here."""
+    p = last_picks()
+    p['looks'].setdefault(slug, {'effects': []})['slowZoom'] = bool(on)
+    os.makedirs(os.path.dirname(LAST), exist_ok=True)
+    json.dump(p, open(LAST, 'w'), indent=1)
 
 
 def keep(p):
@@ -256,7 +274,8 @@ def keep(p):
     json.dump(p, open(PICKED, 'w'), indent=1)
     os.makedirs(os.path.dirname(LAST), exist_ok=True)
     last = last_picks()   # next time's prefill: this look's picks, and the post type, music and color
-    last['looks'][p.get('look') or look_in_force().get('slug') or 'clean-talk'] = {'captionStyle': p['captionStyle'], 'effects': p.get('ticked', p['effects'])}
+    last['looks'][p.get('look') or look_in_force().get('slug') or 'clean-talk'] = {'captionStyle': p['captionStyle'], 'effects': p.get('ticked', p['effects']),
+                                                                                  'slowZoom': bool(p.get('slowZoom'))}
     last.update({k: p.get(k) for k in ('placement', 'music', 'color')})
     json.dump(last, open(LAST, 'w'), indent=1)
     say(saved_line(p))
@@ -287,15 +306,25 @@ def remember(key, value, reel=None):
         import reel_config
         if os.path.exists(reel_config.config_path(reel)):
             set_color(reel, value)   # on the video too, with its grade trimmed to match
+    if reel and key == 'slowZoom':
+        import reel_config
+        if os.path.exists(reel_config.config_path(reel)):
+            set_slow_zoom(reel, value)   # on the video now (or off)
+    if key == 'slowZoom':   # "add slow zooms" / "take the slow zoom off": this video only, never next time's start page.
+        # Every video is my_styles.py slowzoom, which sets the look and its start-page pick together (set_look_pick).
+        if not reel:
+            sys.exit('start_page: --slow-zoom changes one video (--reel <name>). For every video: my_styles.py slowzoom <look> on|off')
+        say('remembered slowZoom=%s: put on %s now (this video only)' % (value, reel))
+        return
     p = last_picks()
     if key == 'captionStyle':
         look = (picks or {}).get('look') or look_in_force().get('slug') or 'clean-talk'
-        p['looks'].setdefault(look, {'effects': (picks or {}).get('ticked') or (picks or {}).get('effects') or []})['captionStyle'] = value
+        p['looks'].setdefault(look, {'effects': (picks or {}).get('ticked') or (picks or {}).get('effects') or []})[key] = value
     else:
         p[key] = value
     os.makedirs(os.path.dirname(LAST), exist_ok=True)
     json.dump(p, open(LAST, 'w'), indent=1)
-    on_video = bool(reel and key == 'color' and os.path.exists(__import__('reel_config').config_path(reel)))
+    on_video = bool(reel and key in ('color', 'slowZoom') and os.path.exists(__import__('reel_config').config_path(reel)))
     where = []
     if on_video or picks is not None:
         where.append('put on %s now' % reel if on_video else 'kept for %s' % reel)
@@ -339,6 +368,13 @@ def set_color(name, lut):
     open(path, 'w').write(s)
 
 
+def set_slow_zoom(name, on):
+    """Slow Zoom on a video's config (scripts/slow_zooms.py), only when it changes."""
+    import slow_zooms
+    if bool(slow_zooms.read_state(name).get('on')) != bool(on):
+        subprocess.run([sys.executable, os.path.join(HERE, 'slow_zooms.py'), name] + ([] if on else ['--off']), check=True)
+
+
 def apply(name):
     """Their caption style on the video (after the first build and its look), and the effects to place."""
     import reel_config
@@ -367,6 +403,9 @@ def apply(name):
     lut = p.get('color') or 'natural'
     set_color(name, lut)
     say('color: %s' % lut)
+    if isinstance(p.get('slowZoom'), bool):   # a start from before 2.2.5 has no pick: the look decides
+        set_slow_zoom(name, p['slowZoom'])
+        say('slow zoom: %s' % ('on' if p['slowZoom'] else 'off'))
     say('PLACE %s' % (', '.join('%s (%s)' % (k, fn.get(k, k)) for k in p['effects']) or 'none: captions only'))
 
 
@@ -466,7 +505,7 @@ def main():
             read(open(a[2]).read())
         else:
             read(a[1])
-    elif a[0] == 'remember' and ('--color' in a or '--captions' in a):
+    elif a[0] == 'remember' and ('--color' in a or '--captions' in a or '--slow-zoom' in a):
         reel = a[a.index('--reel') + 1] if '--reel' in a and a.index('--reel') + 1 < len(a) else None
         if '--color' in a:
             key = a[a.index('--color') + 1] if a.index('--color') + 1 < len(a) else ''
@@ -478,6 +517,11 @@ def main():
             if key not in {c['key'] for c in catalog()['captions']}:
                 sys.exit('start_page: "%s" is not one of the caption styles' % key)
             remember('captionStyle', key, reel)
+        if '--slow-zoom' in a:
+            v = a[a.index('--slow-zoom') + 1] if a.index('--slow-zoom') + 1 < len(a) else ''
+            if v not in ('on', 'off'):
+                sys.exit('start_page: --slow-zoom is on or off')
+            remember('slowZoom', v == 'on', reel)
     elif a[0] in ('use', 'apply') and len(a) > 1:
         (use if a[0] == 'use' else apply)(a[1])
     else:

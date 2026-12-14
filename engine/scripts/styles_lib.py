@@ -8,7 +8,8 @@ lists and saves them. Built-in styles carry only their base. Overlay fields, all
   look           {"captions": {...CaptionLook}, "backText": {"font", "color", "outline"}}   (ReelConfig.ts)
   grade          a Grade object, or null for the footage as filmed
   framing        {"tight": 1.05-1.5}: every other take drawn tighter, or null for one framing
-  zooms          "keys" (punch-ins on key words, scripts/dynamic_keys.py) | "none" | "keep"
+  zooms          "keys" (punch-ins on key words, scripts/dynamic_keys.py) | "slow" (a slow move on each wide part,
+                 scripts/slow_zooms.py) | "none" | "keep"
   backText       "keep" | "drop"
   cover          "keep" | "drop"
   transitions    {"first_join": <style>, "every_join": <style>}: flash, whip, zoom, spin, iris or bars
@@ -287,8 +288,8 @@ def check(st):
         v = (st.get('transitions') or {}).get(k)
         if v is not None and v not in TRANSITIONS:
             errs.append('transitions.%s must be one of %s' % (k, ', '.join(TRANSITIONS)))
-    if st.get('zooms') not in (None, 'keys', 'none', 'keep'):
-        errs.append('zooms must be keys, none or keep')
+    if st.get('zooms') not in (None, 'keys', 'slow', 'none', 'keep'):
+        errs.append('zooms must be keys, slow, none or keep')
     for k in ('backText', 'cover'):
         if st.get(k) not in (None, 'keep', 'drop'):
             errs.append('%s must be keep or drop' % k)

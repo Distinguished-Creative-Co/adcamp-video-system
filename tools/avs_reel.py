@@ -301,6 +301,7 @@ def build(raw, name, a):
         print('  seam check FAILED: see qa/%s/seams.json (the scene map will say NOT READY)' % name)
     say('4/5  config -> %s' % cfg)
     py('gen_reel_config.py', name, *((['--face', a.face] if a.face else []) + (['--regen'] if a.regen else []) + (['--paid'] if a.paid else [])))
+    py('slow_zooms.py', name, '--if-on')   # Slow Zoom follows the cut as it is now (a re-cut moves the parts)
     say('5/5  scene map -> %s' % mp)
     py('scene_map.py', name, check=False)   # also checks the keyword and writes script/<name>-post.md
     sh([NODE, os.path.join('scripts', 'test_layout.mjs'), name], check=False)

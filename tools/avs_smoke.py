@@ -341,6 +341,9 @@ def part4(T):
     if py('test_effect_kinds.py', 'sample', log=E(T, 'kinds.log')):
         cat(E(T, 'kinds.log')); fail('a check could not read every effect kind')
     ok('every effect kind, retired ones too, reads in the checks')
+    if py('test_slow_zoom_picks.py', log=E(T, 'szpicks.log')):
+        cat(E(T, 'szpicks.log')); fail("Slow Zoom: the next start page did not open on the look's setting")
+    ok('Slow Zoom: the next start page opens on the same choice, every way it is set')
     if node('test_motion.mjs', 'sample-big-energy', log=E(T, 'motion.log')):
         cat(E(T, 'motion.log')); fail('the zoom into screenshots or the drift on held graphics broke a rule')
     ok('the zoom into screenshots and the drift on held graphics')
