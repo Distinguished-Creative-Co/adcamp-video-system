@@ -3,7 +3,7 @@
 caption style, effects and transitions, and optionally a font pair, then Save. Standard library only.
 
     python3 scripts/picker.py [--port 8771] [--no-open] [--until-saved]
-    python3 scripts/picker.py --pane      the same page for the Claude app's pane: writes qa/picker/ and stops
+    python3 scripts/picker.py --pane      the same page for the Codex app's pane: writes qa/picker/ and stops
     python3 scripts/picker.py --from-store '<the picks/current document as JSON>'   a pane pick into styles/picks.json
 
 --pane writes qa/picker/pane.html with the catalog inside the page, and files.json (the page plus every preview clip
@@ -11,7 +11,7 @@ under the path the page uses). Publish pane.html with those files and capabiliti
 then writes one document, picks/current, into the page's own store (read it with ArtifactData: collection "picks",
 doc "current") in the same shape as styles/picks.json below; write it there before my_styles.py save --from-picks.
 
-Prints one line per event, for Claude to read:
+Prints one line per event, for Codex to read:
     PICKER READY http://127.0.0.1:8771/
     PICKS SAVED styles/picks.json mode=mix captions=pill effects=keycaps,counter transitions=flash parts=off fonts=pair-3
     PICKER CLOSED

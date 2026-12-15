@@ -238,10 +238,12 @@ def apply_overlay(s, st, cfg):
         s = set_key(s, 'captionStyle', st['captionStyle'], tag)
     if st.get('look'):
         s = set_key(s, 'look', st['look'], tag + ': type and color')
+    if 'slowPush' in st:
+        s = set_key(s, 'slowPush', st['slowPush'], tag)
     if 'grade' in st:
         g = st['grade']
         if g and (cfg.get('color') or 'natural') != 'natural':   # a color look sets the color: the look keeps only vignette and grain
-            g = {k: v for k, v in g.items() if k in ('vignette', 'film')}
+            g = {k: v for k, v in g.items() if k in ('vignette', 'film', 'bottomGradient')}
         s = set_key(s, 'grade', g, tag) if g else remove_key(s, 'grade')
     if 'framing' in st:
         s = set_key(s, 'framing', st['framing'], tag + ': every other take tighter') if st['framing'] else remove_key(s, 'framing')

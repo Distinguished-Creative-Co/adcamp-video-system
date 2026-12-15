@@ -171,8 +171,15 @@ def main():
     peaks = sorted(peaks, key=lambda x: -x[1])[:7]
     moments = sorted({0.0} | {round(t, 2) for t, _ in peaks})
     for n, t in enumerate(moments[:8], 1):
-        strip = [label(grab(src, t - 0.1 + j / 15, 240), '%.2f' % (t - 0.1 + j / 15)) for j in range(8)]
-        tile([s for s in strip if s], 8, os.path.join(out, 'motion_%02d.jpg' % n), pad=4)
+        strip = []
+        for j in range(8):
+            at = max(0, t - 0.1 + j / 15)
+            if at >= dur:
+                break
+            frame = grab(src, at, 240)
+            if frame is not None:
+                strip.append(label(frame, '%.2f' % at))
+        tile(strip, 8, os.path.join(out, 'motion_%02d.jpg' % n), pad=4)
 
     loud = loudness(src)
     jumps = []

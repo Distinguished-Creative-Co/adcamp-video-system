@@ -379,6 +379,19 @@ def options(reel, file):
 
 
 def build(reel, recs, given_c, picked, cfg=None, rebuild=True, keep_picked=False):
+    # A measurement temporarily registers compositions in the same Root as a cover
+    # render. Serialize the entire operation, including cleanup on failed renders.
+    import sqlite3
+    os.makedirs(os.path.join(ROOT, 'qa'), exist_ok=True)
+    lock = sqlite3.connect(os.path.join(ROOT, 'qa', 'cover-queue.sqlite'), timeout=600)
+    try:
+        lock.execute("BEGIN IMMEDIATE")
+        return _build(reel, recs, given_c, picked, cfg, rebuild, keep_picked)
+    finally:
+        lock.close()
+
+
+def _build(reel, recs, given_c, picked, cfg, rebuild, keep_picked):
     """The three covers as their own records, the picked one marked: check them, measure C's words behind (its back,
     short, then fallback from given_c on a regular post), render the stills, write covers.json and, when the picked
     record changed (carried), put it on the reel so frame 0 shows it. Raises CoverError with a plain reason."""

@@ -50,7 +50,7 @@ Made: {date}. Edit this file in plain words. style.json is what the build reads.
 '''
 
 # what a dialed-in reel hands back to its style
-FROM_REEL = ('captionStyle', 'look', 'grade', 'framing', 'sfx')   # music is picked per video, never part of a style
+FROM_REEL = ('captionStyle', 'look', 'grade', 'framing', 'slowPush', 'sfx')   # music is picked per video, never part of a style
 
 
 def need(name):
@@ -175,7 +175,7 @@ def last(a):
             print('LAST none (the style it used is gone)')
             return
         music, f = None, lt.get('music')
-        if f and os.path.isfile(os.path.join(L.ROOT, f)):   # a kept track: its title for them, the file for Claude
+        if f and os.path.isfile(os.path.join(L.ROOT, f)):   # a kept track: its title for them, the file for Codex
             cp = os.path.join(L.ROOT, 'sounds', 'music', 'credits.json')
             c = (json.load(open(cp)).get(f) if os.path.exists(cp) else None) or {}
             music = '"%s"' % c['title'] if c.get('title') else 'the same track'
@@ -292,7 +292,7 @@ def main():
             if k in cfg and cfg[k] is not None:
                 st[k] = cfg[k]
                 took.append(k)
-            elif k in ('framing', 'grade') and k in st:   # a note took it off the reel ("one framing", "no film look"): off the style too
+            elif k in ('framing', 'grade', 'slowPush') and k in st:   # a note took it off the reel ("one framing", "no film look"): off the style too
                 del st[k]
                 took.append('no ' + k)
         errs = L.check(st)

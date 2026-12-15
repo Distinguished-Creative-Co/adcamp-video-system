@@ -28,7 +28,7 @@
     </section>
     <section class="pick-sec" aria-labelledby="h-fx" id="fxsec">
       <h2 id="h-fx">Effects</h2>
-      <p class="note">Pick any. Claude only uses one where it fits what you're saying.</p>
+      <p class="note">Pick any. Codex only uses one where it fits what you're saying.</p>
       <label class="switch"><input type="checkbox" id="partsw"> Choose where in your video each effect may go (tick an effect, then press Start, Middle or End on it)</label>
       <div id="effects" aria-labelledby="h-fx"></div>
     </section>
@@ -158,20 +158,20 @@
   function saved(pane) {
     var d = $('done');
     var f = S.fonts ? ' Your fonts are set to ' + esc(nameOf('fonts', S.fonts)) + '.' : '';
-    var back = pane ? 'Tell Claude in the chat: <b>I saved my pick</b>.' : 'Go back to Claude and say: <b>I saved my pick</b>.';
+    var back = pane ? 'Tell Codex in the chat: <b>I saved my pick</b>.' : 'Go back to Codex and say: <b>I saved my pick</b>.';
     d.innerHTML = S.mode === 'style'
       ? '<h2>Saved</h2><p>' + back + ' Your videos will use ' + esc(nameOf('styles', S.style)) + '.' + f + '</p>'
-      : '<h2>Saved</h2><p>' + back + ' Claude asks what to call this look, then saves it as one of your styles.' + f + '</p>';
+      : '<h2>Saved</h2><p>' + back + ' Codex asks what to call this look, then saves it as one of your styles.' + f + '</p>';
     d.classList.add('show'); d.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); summary();
   }
 
-  function failed() { $('sum').innerHTML = '<span class="err">That did not save. Try again, or tell Claude what you picked.</span>'; $('save').disabled = false; }
+  function failed() { $('sum').innerHTML = '<span class="err">That did not save. Try again, or tell Codex what you picked.</span>'; $('save').disabled = false; }
 
   function save() {
     var body = picked();
     $('save').disabled = true;
     if (PANE) {
-      // in the Claude app's pane: the pick goes into this page's own store, where Claude reads it
+      // in the Codex app's pane: the pick goes into this page's own store, where Codex reads it
       window.claude.use('db').then(function (db) {
         if (!db) throw new Error('no store');
         body.updated = new Date().toISOString();
@@ -222,7 +222,7 @@
   var PANE = !!embedded;
   if (embedded) start(embedded);
   else fetch('/api/state', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(start)
-    .catch(function () { $('sum').innerHTML = '<span class="err">The previews did not load. Go back to Claude and tell it the Picker page is empty.</span>'; });
+    .catch(function () { $('sum').innerHTML = '<span class="err">The previews did not load. Go back to Codex and tell it the Picker page is empty.</span>'; });
 
   $('t-style').addEventListener('click', function () { setMode('style'); });
   $('t-mix').addEventListener('click', function () { setMode('mix'); });

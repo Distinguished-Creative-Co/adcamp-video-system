@@ -81,7 +81,7 @@ def strip_look(s, bc, st, styled, picked=()):
     s = styles_lib.remove_key(s, 'look')
     removed = []
     if styled:   # what the old look decided goes, the new look sets its own (or none)
-        for k in ('grade', 'framing'):
+        for k in ('grade', 'framing', 'slowPush'):
             if k not in st:
                 s = styles_lib.remove_key(s, k)
                 bc = {x: v for x, v in bc.items() if x != k}

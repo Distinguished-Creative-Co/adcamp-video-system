@@ -10,8 +10,8 @@ is for, their look playing, and the other starter looks playing beside it.
 for the other looks, it plays the Picker's preview clip of that look (picker/previews/styles/), made on the sample in
 the default colors. Nothing renders: it takes a few seconds.
 
-Writes qa/style-board/: pane.html for the Claude app's pane (publish it with every file in files.json and
-capabilities {"comments": {"composer_only": true}}, then a comment on a look or a swatch goes to Claude), index.html
+Writes qa/style-board/: pane.html for the Codex app's pane (publish it with every file in files.json and
+capabilities {"comments": {"composer_only": true}}, then a comment on a look or a swatch goes to Codex), index.html
 for a browser tab, clips/. Prints BOARD READY when done.
 """
 import html
@@ -140,14 +140,14 @@ def page(brand, media, sample):
         % (html.escape(sans), html.escape(serif)) +
         '<section class="card" id="colors"><p class="eyebrow">Your colors</p><div class="sws">%s</div></section>' % sw_html +
         '<div class="others"><p class="eyebrow">The other looks</p><div class="grid">%s</div></div>' % ''.join(look_card(s) for s in others) +
-        '<section class="inner more"><p class="label">Other ways to pick</p><p class="muted">Ask Claude to open the Picker to mix your own '
-        'captions and effects, or send two or three reels you love and Claude builds a look from them.</p></section>'
+        '<section class="inner more"><p class="label">Other ways to pick</p><p class="muted">Ask Codex to open the Picker to mix your own '
+        'captions and effects, or send two or three reels you love and Codex builds a look from them.</p></section>'
         '<p class="foot">%s%s</p></main>' % (note, (' Brand: %s.' % who) if who else '') + PANE_JS)
     css = BOARD_CSS.replace('__SANS__', sans).replace('__SERIF__', serif).replace('__SW__', str(sw)).replace('__ACCENT__', over)   # the board is near black: a dark brand color shows in its lifted shade
     fonts = ('%s:wght@500;800' % sans, '%s:ital,wght@1,%d' % (serif, sw) if sw != 400 else '%s:ital@1' % serif)
     pane_how = ('Every video comes out like this. Comment on anything you would change, a look, a color, the type, and send it '
-                'to Claude. It redraws the board. When it looks right, say so in the chat.')
-    local_how = ('Every video comes out like this. Tell Claude in the chat what you would change, a look, a color, the type, '
+                'to Codex. It redraws the board. When it looks right, say so in the chat.')
+    local_how = ('Every video comes out like this. Tell Codex in the chat what you would change, a look, a color, the type, '
                  'and it redraws the board. When it looks right, say so.')
     return body.replace('__HOW__', pane_how), body.replace('__HOW__', local_how), css, fonts
 
@@ -185,7 +185,7 @@ BOARD_CSS = """
 """
 
 PANE_JS = """<script>
-// Each button opens the Claude app's own comment box on that look or section. The comment goes to Claude from there.
+// Each button opens the Codex app's own comment box on that look or section. The comment goes to Codex from there.
 (function () {
   var tries = 0;
   function start() {

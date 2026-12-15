@@ -331,7 +331,7 @@ def set_color(name, lut):
     if (cfg.get('color') or 'natural') == lut:
         return
     s = L.set_key(open(path).read(), 'color', lut, 'the color look (scripts/color_lut.py grades the footage)')
-    g = {k: v for k, v in (cfg.get('grade') or {}).items() if k in ('vignette', 'film')}
+    g = {k: v for k, v in (cfg.get('grade') or {}).items() if k in ('vignette', 'film', 'bottomGradient')}
     look = L.by_slug((cfg.get('meta') or {}).get('look') or '') or {}
     if lut != 'natural':
         s = L.set_key(s, 'grade', g, 'only the vignette and grain: the color look sets the color') if g else L.remove_key(s, 'grade')
