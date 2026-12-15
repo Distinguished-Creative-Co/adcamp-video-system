@@ -111,7 +111,8 @@ def main():
     v = [s for s in pr['streams'] if s['codec_type'] == 'video'][0]
     has_audio = any(s['codec_type'] == 'audio' for s in pr['streams'])
     nb = int(v.get('nb_frames', 0) or 0)
-    fps = eval(v['r_frame_rate'])  # "30/1"
+    from fractions import Fraction
+    fps = float(Fraction(v['r_frame_rate']))  # "30/1"
     dur = float(pr['format']['duration'])
     if (int(v['width']), int(v['height'])) != (1080, 1920):
         fails.append('size %sx%s, want 1080x1920' % (v['width'], v['height']))
@@ -122,6 +123,10 @@ def main():
     if not has_audio:
         fails.append('no audio track')
     notes.append('probe: %sx%s, %.2f fps, %s frames, %.2fs, audio %s' % (v['width'], v['height'], fps, nb or '?', dur, 'yes' if has_audio else 'NO'))
+
+    # Size and stream faults would otherwise crash the crop or loudness checks.
+    if fails:
+        return report(name, out, notes, fails)
 
     # open: punched in at frame 0, settled after the open (region above the caption band)
     top = (0, 0, 1080, 1150)
@@ -223,7 +228,7 @@ def main():
     fails += ['frozen: ' + x for x in frozen[:5]]
 
     # audio: loudness contract, then drift against the cut
-    lt = subprocess.run(['ffmpeg', '-hide_banner', '-i', out, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json',
+    lt = subprocess.run(['ffmpeg', '-hide_banner', '-i', out, '-vn', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json',
                          '-f', 'null', '-'], capture_output=True, text=True).stderr
     import re as _re
     lj = json.loads(_re.search(r'\{\s*"input_i".*?\}', lt, _re.S).group())
@@ -260,6 +265,10 @@ def main():
     except ImportError:
         notes.append('audio drift: skipped (numpy not available)')
 
+    report(name, out, notes, fails)
+
+
+def report(name, out, notes, fails):
     print('\nVERIFY %s -> %s' % (name, out))
     for n in notes:
         print('  ' + n)

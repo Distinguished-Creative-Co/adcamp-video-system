@@ -176,6 +176,10 @@ if [ "$RENDER" -eq 1 ]; then
   OUTSTEM=$(basename "$OUT" .mp4)
   say "     companion pack: covers + static ads from the same config -> out/${OUTSTEM}-companions/"
   python3 scripts/companions.py "$NAME" "$OUTSTEM"   # a re-render keeps the first version's pack too
+  # Pair this version with the caption (including any required credit) and phone copy.
+  python3 scripts/post_kit.py "$NAME"
+  python3 scripts/post_kit.py "$NAME" --hand-over > "out/$OUTSTEM-caption.txt"
+  ffmpeg -v error -y -i "$OUT" -vf scale=540:960 -crf 30 -c:a aac -b:a 96k "out/$OUTSTEM-phone.mp4"
   echo "RENDERED $OUT"
   printf '\n\033[1;32mrendered %s\033[0m  The gates are not the edit: look at qa/%s/stills/sheet.png and watch it once, sound on.\n' "$OUT" "$NAME"
   exit 0

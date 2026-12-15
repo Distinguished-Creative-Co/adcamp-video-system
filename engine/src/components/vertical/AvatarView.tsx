@@ -55,6 +55,12 @@ export const AvatarView: React.FC<{
       ) : null}
       {gr.defs}
       {gr.vignette}
+      {/* The fade belongs to the moving host window, below every caption.
+          The approved vertical master fades from y=680 through y=1280. */}
+      {grade?.bottomGradient ? (
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none',
+          background: 'linear-gradient(to bottom, transparent 53.125%, rgba(0,0,0,0.6) 100%)' }} />
+      ) : null}
       {on ? (
         <>
           <div style={{ position: 'absolute', inset: 0, borderRadius: view.r, background: `linear-gradient(135deg, rgba(255,255,255,${(0.16 * glass).toFixed(3)}), rgba(255,255,255,0) 44%)` }} />

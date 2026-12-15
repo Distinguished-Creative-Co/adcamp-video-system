@@ -1,0 +1,33 @@
+# Codex preview checks
+
+Use a disposable install with the bundled sample. The test must never approve a member reel. Keep the raw footage, local reports and generated media out of Git.
+
+## Runtime
+
+Run `bash codex/test-install.sh` for the offline installer guards. In a fresh standard macOS account, install the preview steps individually, rerun them and run `bash tools/doctor.sh`. Check the home folder for unexpected files. Remove the test copy of yt-dlp, confirm the doctor names the repair step, then restore it. A separate HOME on the developer account only exercises part of this test.
+
+## Sample
+
+Source `runtime/env.sh` and run the following from the engine directory. The sample install test creates the configs, validator logs and approved sample output used by later checks.
+
+```bash
+python3 scripts/test_audio_tracks.py
+python3 scripts/test_cutter.py
+python3 ../codex/test_cut.py
+bash ../tools/smoke_test.sh
+python3 ../codex/test_plan.py
+python3 ../codex/readback.py sample
+node scripts/test_motion.mjs sample
+python3 scripts/test_effect_kinds.py sample
+"$AVS_MATTE_PYTHON" ../codex/test_delivery.py
+AVS_DISPOSABLE_TEST=1 python3 ../codex/test_frames.py
+```
+
+The frame suite registers temporary compositions and restores Root.tsx. Run it alone in an expendable checkout. Inspect the PNGs in qa for caption placement, mask edges, transitions, paid safe zones and the last spoken line. The delivery test checks real size and audio faults and injects visual faults at the decoded-frame boundary.
+
+## Source checks
+
+- WhisperX forwards aligned words without stripping punctuation. The installed speech model defaults to Pyannote VAD. Normalization uses the full alias table in last_take.py.
+- Treat a printed gap whose first frame exceeds its last as unavailable. The dynamic caption accent follows the current brand serif unless explicitly overridden.
+- The shipped music offset is 14 LU. The mixer's fallback when the field is absent is 16 LU. The standalone repeat checker takes an external beat list. The Codex readback uses its phrase detector directly on the aligned cut.
+- The source supports 22 non-transition effect fixtures including older configurations. Keep them all in the validator tests. The six transition styles use their own join timing.

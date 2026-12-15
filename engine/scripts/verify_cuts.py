@@ -30,10 +30,26 @@ NEIGHBOURS = 0.45         # ...when the two neighbours differ by less than this 
 FLASH = 25.0              # mean luma above (or below) both neighbours that marks a flash (or a black frame)
 
 
-def gray(path, frame):
-    out = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', 'select=eq(n\\,%d),scale=%d:%d,format=gray' % (frame, W, H),
-                          '-frames:v', '1', '-f', 'rawvideo', '-'], capture_output=True).stdout
-    return out if len(out) == W * H else None
+def sample_frames(path, ev, count, qa):
+    """Decode in order twice instead of seeking from frame zero for each tile."""
+    gray = sorted({n for f in ev for n in range(f-2, f+3) if 0 <= n < count})
+    tiles = sorted({n for f in ev for n in (f-1, f, f+1)})
+    if not gray:
+        return {}
+
+    def command(indices, scale):
+        select = "select='" + '+'.join('eq(n,%d)' % n for n in indices) + "'"
+        return ['ffmpeg', '-v', 'error', '-y', '-i', path, '-an', '-vf',
+                select + ',scale=' + scale, '-fps_mode', 'passthrough']
+
+    buf = subprocess.check_output(command(gray, '%d:%d,format=gray' % (W,H)) + ['-f','rawvideo','-'])
+    size = W * H
+    if len(buf) != size * len(gray):
+        sys.exit('cut check: a requested frame is missing')
+    subprocess.run(command(tiles, '180:320') + [os.path.join(qa, 'tile-%06d.png')], check=True)
+    for i, n in enumerate(tiles, 1):
+        os.replace(os.path.join(qa, 'tile-%06d.png' % i), os.path.join(qa, 'f%04d.png' % n))
+    return {n: buf[i*size:(i+1)*size] for i,n in enumerate(gray)}
 
 
 def d(a, b):
@@ -83,8 +99,8 @@ def main():
         if f.endswith(('.png', '.jpg')):
             os.remove(os.path.join(qa, f))
     fails, rows = [], []
+    fr = sample_frames(out, ev, cfg['frames'], qa)
     for f, why in ev.items():
-        fr = {n: gray(out, n) for n in range(f - 2, f + 3)}    # a glitch can sit on the change or either side of it
         for m in (f - 1, f, f + 1):
             a, b, c = fr.get(m - 1), fr.get(m), fr.get(m + 1)
             if not (a and b and c):
@@ -106,7 +122,6 @@ def main():
         for f, why in chunk:
             for n in (f - 1, f, f + 1):
                 p = os.path.join(qa, 'f%04d.png' % n)
-                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out, '-vf', 'select=eq(n\\,%d),scale=180:320' % n, '-frames:v', '1', p], check=True)
                 tiles.append(p)
         n = len(tiles)
         inputs = sum((['-i', t] for t in tiles), [])

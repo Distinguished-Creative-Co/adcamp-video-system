@@ -52,7 +52,7 @@ export type SwapContent =
  *  cover, companion pack) so every format matches. 1 = unchanged. warmth is a sepia mix
  *  (0-0.35), vignette darkens the edges of the frame (0-0.6). Real footage only: the grade
  *  shifts tone, it never retouches. */
-export type Grade = { exposure?: number; contrast?: number; saturation?: number; warmth?: number; vignette?: number; film?: number };  // film 0-1: teal/orange tone curves (Grade.tsx)
+export type Grade = { bottomGradient?: boolean; exposure?: number; contrast?: number; saturation?: number; warmth?: number; vignette?: number; film?: number };  // film 0-1: teal/orange tone curves (Grade.tsx)
 export const gradeFilter = (g?: Grade | null): string | undefined => {
   if (!g) return undefined;
   const f = [`brightness(${g.exposure ?? 1})`, `contrast(${g.contrast ?? 1})`, `saturate(${g.saturation ?? 1})`];
@@ -142,6 +142,28 @@ export const framingAt = (c: ReelConfig, frame: Frame): number => {
   const n = c.videoJoins.filter((t) => Math.round(t * c.fps) <= frame).length;
   return n % 2 === 1 ? c.framing.tight : 1;
 };
+/** Move only on quiet talking-head takes. Ease in, hold until the picture changes.
+ * Derive boundaries from the current cut so a retime cannot leave a stale move. */
+export const slowPushAt = (c: ReelConfig, frame: Frame): number => {
+  if (!c.slowPush || framingAt(c, frame) !== 1) return 1;
+  let start = c.open.frames + 4, end = c.frames;
+  for (const seconds of c.videoJoins ?? []) {
+    const join = Math.round(seconds * c.fps);
+    if (join <= frame) start = Math.max(start, join);
+    else end = Math.min(end, join);
+  }
+  if (frame <= start || end - start < 2 * c.fps) return 1;
+  const overlaps = (a: number, b: number) => a < end && b > start;
+  if (c.scenes.some((sc, i) => sc.mode !== 'full' && overlaps(sc.from - 18, (c.scenes[i + 1]?.from ?? c.frames) + 18))
+      || c.swaps.some(s => overlaps(s.in, s.out))
+      || (c.effects ?? []).some(e => e.kind !== 'transition' && overlaps(e.in, e.out))
+      || (c.inserts ?? []).some(e => overlaps(e.in, e.out))
+      || zoomAt(c, start) !== 1 || (c.zooms ?? []).some(z => overlaps(z.at, z.at + 5))) return 1;
+  const length = Math.min(end - start - 1, c.fps * 6);
+  const t = Math.min(1, (frame - start) / length);
+  return 1 + (length / c.fps) * 0.01 * t * t * (3 - 2 * t);
+};
+
 // the cutouts are named from the cut's stem, whichever copy the renderer draws (the cut, its color-graded copy, the hi twins)
 export const backFgSrc = (src: string, b: BackText) => `${src.replace(/-cut(-hi)?(-c)?\.mp4$/, '').replace(/\.mp4$/, '')}-fg-${b.in}-${b.out}.webm`;
 /** The lights-down cutout: its own file (an edge pulled in for a dark room), named under -fg- so the render staging copies it. */
@@ -190,6 +212,7 @@ export type ReelConfig = {
   id: string;                        // == file stem == Composition id (kebab-case)
   src: string;                       // 'host/<name>-cut.mp4', under public/
   framing?: { tight: number };        // second framing: every other take (between picture joins) is drawn this much tighter, full-screen shots only, so joins read as a camera change
+  slowPush?: boolean;               // gentle face-anchored movement on uninterrupted full shots
   videoJoins?: number[];             // seconds on the cut where the picture changes (from <cut>.json, set by Root, never by hand)
   srcHi?: string;                    // 'host/<name>-cut-hi.mp4' when scripts/hires_cut.py made one: the same cut at 2160x3840, drawn in place of src so zooms stay sharp (set by Root, never by hand)
   source: { w: number; h: number };  // 1080x1920 after normalize (vertical only)
@@ -287,7 +310,10 @@ export const validateReel = (c: ReelConfig): void => {
     if (z.scale < 1 || z.scale > 1.35) fail(id, `zoom ${i} scale must be 1-1.35`);
     if (z.at < 0 || z.at >= c.frames || (i && z.at <= a[i - 1].at)) fail(id, `zoom ${i} frames must rise inside the reel`);
   });
+  if (c.slowPush !== undefined && typeof c.slowPush !== 'boolean') fail(id, 'slowPush must be true or false');
   if (c.grade) {
+    if (c.grade.bottomGradient !== undefined && typeof c.grade.bottomGradient !== 'boolean')
+      fail(id, 'bottomGradient must be true or false');
     const g = c.grade, inR = (v: number | undefined, lo: number, hi: number) => v === undefined || (v >= lo && v <= hi);
     if (!inR(g.exposure, 0.7, 1.15) || !inR(g.contrast, 0.8, 1.4) || !inR(g.saturation, 0.5, 1.3) || !inR(g.warmth, 0, 0.35) || !inR(g.vignette, 0, 0.6) || !inR(g.film, 0, 1))
       fail(id, 'grade out of range: exposure 0.7-1.15, contrast 0.8-1.4, saturation 0.5-1.3, warmth 0-0.35, vignette 0-0.6, film 0-1');

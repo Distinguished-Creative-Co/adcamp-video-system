@@ -11,7 +11,7 @@ import { Cover } from '../components/vertical/Cover';
 import { PaperBg } from '../components/vertical/PaperBg';
 import { CAP_FULL, CAP_STAGE, CARD_HOST, lerpView } from './layout';
 import { buildLines, stateAt, visibleLines, type Ease } from './timeline';
-import { backFgSrc, framingAt, graphicWords, lightsFgSrc, LIGHTS_DEPTH, validateReel, zoomAt, type ReelConfig } from './ReelConfig';
+import { backFgSrc, framingAt, graphicWords, lightsFgSrc, LIGHTS_DEPTH, validateReel, slowPushAt, zoomAt, type ReelConfig } from './ReelConfig';
 import { FollowCard } from '../components/vertical/FollowCard';
 import { EffectLayer, GiantNumber, ShapeTransition, cameraMove } from '../components/vertical/Effects';
 import { ClipCard } from '../components/vertical/ClipCard';
@@ -57,7 +57,7 @@ export const VerticalReel: React.FC<{ cfg: ReelConfig | null }> = ({ cfg }) => {
   const styledMode = (CAPTION_MODES as string[]).includes(cfg.captionStyle ?? '') ? (cfg.captionStyle as CaptionMode) : null;
   const dynamic = cfg.captionStyle === 'dynamic';
   const snaps = (cfg.effects ?? []).filter((e): e is Extract<typeof e, { kind: 'snap-zoom' }> => e.kind === 'snap-zoom');
-  const zm = st.capRegion === 'full' ? zoomAt(cfg, frame) * framingAt(cfg, frame) * snaps.reduce((k, e) => k * snapZoomAt(e, frame), 1) : 1;
+  const zm = st.capRegion === 'full' ? slowPushAt(cfg, frame) * zoomAt(cfg, frame) * framingAt(cfg, frame) * snaps.reduce((k, e) => k * snapZoomAt(e, frame), 1) : 1;
   const bt = st.capRegion === 'full' ? (cfg.backText ?? []).find((b) => frame >= b.in && frame < b.out) : undefined;
   const over = !!cfg.look?.backText?.over;   // in front of the host: no cutout needed
   // a cut on the words' last frame carries them out (they ride the camera's move): no fade before it

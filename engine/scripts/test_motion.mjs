@@ -16,12 +16,12 @@ if (given && !existsSync(path.join(root, 'src/methodology/reels', given + '.conf
 const base = given || ['zz-avs-sample-clean-talk', 'sample', 'zz-avs-sample'].find((b) => existsSync(path.join(root, 'src/methodology/reels', b + '.config.ts')));
 const entry = `
 import * as L from './src/methodology/layout';
-import { validateReel } from './src/methodology/ReelConfig';
+import { slowPushAt, validateReel } from './src/methodology/ReelConfig';
 ${base ? `import cfg from './src/methodology/reels/${base}.config';` : 'const cfg = null;'}
-export { L, validateReel, cfg };
+export { L, slowPushAt, validateReel, cfg };
 `;
 const out = await build({ stdin: { contents: entry, resolveDir: root, loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', write: false, logLevel: 'silent' });
-const { L, validateReel, cfg } = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
+const { L, slowPushAt, validateReel, cfg } = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); };
@@ -161,6 +161,16 @@ if (cfg && at < 0) {
   console.log('  (no base reel: validator checks skipped)');
 }
 
+const quiet = {frames: 560, fps: 30, open: {frames: 20}, scenes: [{mode:'full',from:0}],
+  swaps: [], slowPush: true, videoJoins: [8,9]};
+const curve = Array.from({length:240}, (_, f) => slowPushAt(quiet,f));
+check(curve[24] === 1 && curve[239] === 1.06, 'starts after open, caps at six percent');
+check(curve.every((x,i) => !i || (x >= curve[i-1] && x-curve[i-1] < 0.001)), 'smooth forward movement');
+check(slowPushAt(quiet,240) === 1 && slowPushAt(quiet,261) === 1, 'reset on cut, no short take push');
+for (const override of [{slowPush:false}, {zooms:[{at:100,scale:1.12}]},
+  {effects:[{kind:'snap-zoom',in:120,out:160}]}, {scenes:[{from:0,mode:'window'}]}, {swaps:[{in:120,out:165}]}]) {
+  check(slowPushAt({...quiet,...override},150) === 1, 'no stacked moves or movement in panels');
+}
 if (fails.length) {
   console.log(`test_motion: FAIL (${fails.length})`);
   for (const f of [...new Set(fails)].slice(0, 20)) console.log('  - ' + f);
