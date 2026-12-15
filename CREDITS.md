@@ -53,3 +53,39 @@ You choose each one. The license details come from Openverse and the track's upl
 track is recorded in `engine/sounds/music/LICENSES.md` with its creator, source link and license for you to check.
 A CC BY track's credit line is added to your caption draft: keep it wherever you post that video. Platforms can
 still flag music in any video or ad. You can also add music you hold a license for.
+
+## Package license index
+
+The following groups use the installed package metadata, license files, Python requirement sets and renderer lockfile. The original notices in each installed distribution apply, including separate terms for bundled components. The Windows launcher downloads the Gyan FFmpeg essentials build separately. The preview ZIP contains no FFmpeg binaries.
+
+### Speech and video tools
+
+- **Apache-2.0** — absl-py, aiosignal, flatbuffers, frozenlist, googleapis-common-protos, grpcio, hf-xet, huggingface_hub, hyperpyyaml, jax, jaxlib, lightning, lightning-utilities, mediapipe, ml_dtypes, multidict, nltk, opencv-contrib-python, opentelemetry-api, opentelemetry-exporter-http-transport, opentelemetry-exporter-otlp, opentelemetry-exporter-otlp-common, opentelemetry-exporter-otlp-proto-common, opentelemetry-exporter-otlp-proto-grpc, opentelemetry-exporter-otlp-proto-http, opentelemetry-proto, opentelemetry-sdk, opentelemetry-semantic-conventions, propcache, pytorch-lightning, requests, safetensors, sentencepiece, sortedcontainers, speechbrain, tokenizers, torchmetrics, transformers, tzdata, yarl
+- **Apache-2.0 AND CNRI-Python** — regex
+- **Apache-2.0 AND MIT** — aiohttp
+- **Apache-2.0 OR BSD-2-Clause** — packaging
+- **BSD** — antlr4-python3-runtime, contourpy, cycler, Jinja2, kiwisolver, mpmath, numpy, omegaconf, pandas, protobuf, scipy, semver, soundfile, sympy, torchaudio, torchcodec, torchvision
+- **BSD-2-Clause** — Pygments, whisperx
+- **BSD-3-Clause** — av, click, cloudpickle, fsspec, idna, joblib, MarkupSafe, networkx, pycparser, python-dateutil, scikit-learn, threadpoolctl, torch
+- **Dual License** — python-dateutil
+- **ISC License** — shellingham
+- **MIT** — alembic, annotated-doc, asteroid-filterbanks, attrs, charset-normalizer, coloredlogs, colorlog, ctranslate2, docopt, einops, faster-whisper, filelock, fonttools, humanfriendly, julius, Mako, markdown-it-py, mdurl, narwhals, onnxruntime, opt_einsum, optuna, pip, primePy, pyannote-audio, pyannote-core, pyannote-database, pyannote-metrics, pyannote-pipeline, pyannoteai-sdk, pyparsing, pytorch-metric-learning, pytz, PyYAML, rich, ruamel-yaml, ruamel-yaml-clib, setuptools, six, sounddevice, SQLAlchemy, tabulate, tensorboardx, torch-audiomentations, torch_pitch_shift, typer, urllib3
+- **MIT-0** — cffi
+- **MIT-CMU** — pillow
+- **MPL-2.0** — certifi
+- **MPL-2.0 AND MIT** — tqdm
+- **Matplotlib license** — matplotlib
+- **PSF-2.0** — aiohappyeyeballs, typing_extensions
+- **PSFL** — defusedxml
+
+### Renderer packages
+
+- **0BSD** — tslib
+- **Apache-2.0** — @webassemblyjs/leb128, @xtuc/long, baseline-browser-mapping, human-signals, typescript
+- **BSD-2-Clause** — dotenv, eslint-scope, esprima, esrecurse, estraverse, extract-zip, glob-to-regexp, terser, uri-js, webidl-conversions
+- **BSD-3-Clause** — @xtuc/ieee754, fast-uri, source-map, source-map-js
+- **CC-BY-4.0** — caniuse-lite
+- **ISC** — electron-to-chromium, graceful-fs, icss-utils, isexe, lru-cache, lucide-react, once, picocolors, postcss-modules-extract-imports, postcss-modules-scope, postcss-modules-values, semver, signal-exit, which, wrappy, yallist
+- **MIT** — @babel/parser, @esbuild/aix-ppc64, @esbuild/android-arm, @esbuild/android-arm64, @esbuild/android-x64, @esbuild/darwin-arm64, @esbuild/darwin-x64, @esbuild/freebsd-arm64, @esbuild/freebsd-x64, @esbuild/linux-arm, @esbuild/linux-arm64, @esbuild/linux-ia32, @esbuild/linux-loong64, @esbuild/linux-mips64el, @esbuild/linux-ppc64, @esbuild/linux-riscv64, @esbuild/linux-s390x, @esbuild/linux-x64, @esbuild/netbsd-arm64, @esbuild/netbsd-x64, @esbuild/openbsd-arm64, @esbuild/openbsd-x64, @esbuild/sunos-x64, @esbuild/win32-arm64, @esbuild/win32-ia32, @esbuild/win32-x64, @jridgewell/gen-mapping, @jridgewell/resolve-uri, @jridgewell/source-map, @jridgewell/sourcemap-codec, @jridgewell/trace-mapping, @remotion/media-utils, @remotion/streaming, @remotion/studio, @remotion/studio-server, @remotion/studio-shared, @remotion/zod-types, @types/eslint, @types/eslint-scope, @types/estree, @types/json-schema, @types/node, @types/prop-types, @types/react, @types/yauzl, @webassemblyjs/ast, @webassemblyjs/floating-point-hex-parser, @webassemblyjs/helper-api-error, @webassemblyjs/helper-buffer, @webassemblyjs/helper-numbers, @webassemblyjs/helper-wasm-bytecode, @webassemblyjs/helper-wasm-section, @webassemblyjs/ieee754, @webassemblyjs/utf8, @webassemblyjs/wasm-edit, @webassemblyjs/wasm-gen, @webassemblyjs/wasm-opt, @webassemblyjs/wasm-parser, @webassemblyjs/wast-printer, acorn, ajv, ajv-formats, ajv-keywords, ast-types, big.js, browserslist, buffer-crc32, buffer-from, chrome-trace-event, commander, cross-spawn, css-loader, cssesc, csstype, debug, define-lazy-prop, emojis-list, end-of-stream, enhanced-resolve, es-module-lexer, esbuild, escalade, events, execa, fast-deep-equal, fast-json-stable-stringify, fd-slicer, get-stream, has-flag, is-docker, is-stream, is-wsl, jest-worker, js-tokens, json-parse-even-better-errors, json-schema-traverse, json5, kleur, loader-runner, loader-utils, lodash.sortby, loose-envify, merge-stream, mime-db, mime-types, mimic-fn, minimist, ms, nanoid, neo-async, node-releases, npm-run-path, onetime, open, path-key, pend, postcss, postcss-modules-local-by-default, postcss-selector-parser, postcss-value-parser, prompts, pump, punycode, react, react-dom, react-refresh, recast, require-from-string, scheduler, schema-utils, shebang-command, shebang-regex, sisteransi, source-map-support, strip-final-newline, style-loader, supports-color, tapable, terser-webpack-plugin, tiny-invariant, tr46, undici-types, update-browserslist-db, util-deprecate, watchpack, webpack, webpack-sources, whatwg-url, ws, yauzl, zod
+- **Remotion License** — @remotion/bundler, @remotion/cli, @remotion/compositor-darwin-arm64, @remotion/compositor-darwin-x64, @remotion/compositor-linux-arm64-gnu, @remotion/compositor-linux-arm64-musl, @remotion/compositor-linux-x64-gnu, @remotion/compositor-linux-x64-musl, @remotion/compositor-win32-x64-msvc, @remotion/google-fonts, @remotion/media-parser, @remotion/player, @remotion/renderer, remotion
+- **Unlicense** — fs-monkey, memfs
