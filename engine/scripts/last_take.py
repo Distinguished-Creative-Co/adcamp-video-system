@@ -663,6 +663,14 @@ def main():
         errors.append('not saved: --trim %s (the cut did not pass the HARD RULE gate; each trim edge must sit in a pause)'
                       % ', '.join('%.2f-%.2f' % t for t in added))
 
+    # A saved trim can remove a false start from an otherwise selected take.
+    # Update the report after checking the edit, without moving any cut edges.
+    if gate == 'PASS' and trims:
+        for i, word in enumerate(words):
+            mid = (word['start'] + word['end']) / 2
+            if label[i][0] == 'KEPT' and any(a0 <= mid < b0 for a0, b0 in trims):
+                label[i] = ('DROPPED', 'manual trim (fumble kept by the selector)')
+
     # raw -> cut time (QA only; the whisperX align of the cut is the timing truth)
     def to_cut(t):
         acc = 0.0

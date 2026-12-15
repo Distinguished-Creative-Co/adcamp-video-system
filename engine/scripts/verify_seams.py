@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import reel_config  # noqa: E402
+import hostcut  # noqa: E402
 
 MIN_GAP = 0.3       # pauses at least this long are checked
 MAX_GAP = 0.6       # longer than this is dead air at a join
@@ -40,7 +41,7 @@ def duration_of(path):
 def peak_db(src, a, b):
     if b - a < 0.04:
         return -120.0
-    res = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', src,
+    res = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', src, '-vn',
                           '-af', 'atrim=%.3f:%.3f,astats=metadata=1' % (a, b), '-f', 'null', '-'],
                          capture_output=True, text=True)
     peaks = []
@@ -81,6 +82,16 @@ def _join_inside(joins, gap_lo, gap_hi, slack=0.05):
     return any(lo <= t <= hi for t in joins)
 
 
+def boundary_errors(record):
+    # Review notes can clear a breath, never a source cut outside measured silence.
+    try:
+        hostcut.assert_cuts_in_silence(record['keep'], record['silences'], record['duration'],
+                                      forbidden_spans=record.get('forbidden', []))
+    except (hostcut.MidWordRejoinError, hostcut.ForbiddenSpanError, hostcut.CutSpecError) as exc:
+        return ['SOURCE CUT: ' + str(exc)]
+    return []
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit('usage: verify_seams.py <name>')
@@ -95,6 +106,13 @@ def main():
     joins = join_times(os.path.join(wt, '%s-takes.json' % stem))
     reviewed = load_reviewed(os.path.join(wt, '%s-seams-reviewed.json' % stem))
     fails, warns, notes = [], [], []
+
+    takes = os.path.join(wt, '%s-takes.json' % stem)
+    if os.path.isfile(takes):
+        with open(takes) as f:
+            record = json.load(f)
+        if 'silences' in record:
+            fails.extend(boundary_errors(record))
 
     first = words[0]['start']
     if first > HEAD_MAX:
