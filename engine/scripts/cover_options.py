@@ -7,7 +7,7 @@
     python3 scripts/cover_options.py <reel> --carry [--from <reel>]     the covers again after a restyle (retime_reel.py
                                                                         and make_style.py run it themselves)
 
-covers.json is written by Claude, the covers to offer beside the one the reel has now:
+covers.json is written by Codex, the covers to offer beside the one the reel has now:
     {"b": {"frame": 312, "title": "Four fees", "accent": "Four"},
      "c": {"frame": 45, "title": "Same four things", "back": "four things", "short": "four",
            "fallback": {"frame": 760, "title": "Same four things", "accent": "four"}}}
@@ -143,7 +143,7 @@ def check(reel, cfg, opts, written=True):
             errs.append('cover %s: a paid ad cover is a frame and a title, no words behind' % x.upper())
         if kind == 'regular' and x == 'c' and written and not o.get('back'):
             errs.append('cover C has 1-4 of their spoken words behind the head ("back")')
-        if kind == 'regular' and x == 'c' and written:   # what Claude writes for C: words behind and a fallback
+        if kind == 'regular' and x == 'c' and written:   # what Codex writes for C: words behind and a fallback
             fb = o.get('fallback')
             if not isinstance(fb, dict) or not isinstance(fb.get('frame'), int) or not (fb.get('title') or '').strip() or fb.get('back'):
                 errs.append('cover C needs a "fallback": a frame and title cover for when the words behind don\'t read')
@@ -337,7 +337,7 @@ def same(a, b):
 
 
 def is_c(cover, given_c):
-    """The cover is one of the covers C can come out as from what Claude wrote: its words behind, its short word, or
+    """The cover is one of the covers C can come out as from what Codex wrote: its words behind, its short word, or
     its fallback (the words behind are measured, so any of the three can be the one on the video)."""
     base = {k: given_c.get(k) for k in ('frame', 'title', 'accent')}
     outs = [dict(base, back=w) for w in (given_c.get('back'), given_c.get('short')) if w] + [given_c.get('fallback') or {}]
@@ -345,7 +345,7 @@ def is_c(cover, given_c):
 
 
 def options(reel, file):
-    """Claude's candidates: cover A is the cover the reel has now (whatever kind), B and C as written."""
+    """Codex's candidates: cover A is the cover the reel has now (whatever kind), B and C as written."""
     try:
         cfg = reel_config.load(reel)
         given = json.load(open(file))
@@ -384,7 +384,7 @@ def build(reel, recs, given_c, picked, cfg=None, rebuild=True, keep_picked=False
     record changed (carried), put it on the reel so frame 0 shows it. Raises CoverError with a plain reason."""
     cfg = cfg or reel_config.load(reel)
     recs = json.loads(json.dumps(recs))
-    # C is measured again from what Claude wrote, unless C is the one on the video: a picked cover keeps its picture
+    # C is measured again from what Codex wrote, unless C is the one on the video: a picked cover keeps its picture
     words_c = kind_of(cfg) == 'regular' and given_c and given_c.get('back') and not (keep_picked and picked == 'c')
     errs = check(reel, cfg, dict(recs, c=given_c if words_c else recs['c']), written=bool(words_c) or not keep_picked)
     if errs:
@@ -561,7 +561,7 @@ def carry(reel, source=None, remap=None, rebuild=True):
         if picked != 'c' and given_c and given_c.get('back'):
             recs['c'] = dict(given_c['fallback'])
     try:
-        build(reel, recs, given_c, picked, cfg, rebuild, keep_picked=not restore)   # what Claude wrote for C is kept for a later look
+        build(reel, recs, given_c, picked, cfg, rebuild, keep_picked=not restore)   # what Codex wrote for C is kept for a later look
     except CoverError as e:
         return stale(str(e).replace('\n', ' ').replace('  - ', ''))
     if restore:

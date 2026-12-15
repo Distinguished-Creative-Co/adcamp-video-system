@@ -4,7 +4,7 @@
     python3 scripts/beat_options.py <reel> <beat> --options <options.json>     render the versions
     python3 scripts/beat_options.py <reel> <beat> --pick b                     put version b into the reel
 
-<beat> is a storyboard beat id (b03). options.json is written by Claude, two or three entries:
+<beat> is a storyboard beat id (b03). options.json is written by Codex, two or three entries:
     [{"label": "Words behind you", "effects": [...], "backText": [...], "inserts": [...]}, ...]
 Each version REPLACES what the reel has in that beat (effects, back text and inserts that overlap it) with its own
 entries, which must sit inside the beat (transitions: their `at`). Writes out/drafts/<reel>-<beat>-a.mp4 (half size,

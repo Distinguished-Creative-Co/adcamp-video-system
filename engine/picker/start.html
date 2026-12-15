@@ -3,7 +3,7 @@
   <header class="hero">
     <span class="eyebrow-pill">New video</span>
     <h1>Set up this <span class="y">video</span></h1>
-    <p class="lede">Pick your captions, up to four effects and a color, add your script if you have one, then press Start. Claude cuts it, and your storyboard opens next.</p>
+    <p class="lede">Pick your captions, up to four effects and a color, add your script if you have one, then press Start. Codex cuts it, and your storyboard opens next.</p>
     <div class="this" id="this" hidden></div>
   </header>
 
@@ -19,7 +19,7 @@
   <section class="pick-sec" aria-labelledby="h-fx">
     <p class="step">Step 2</p>
     <h2 id="h-fx">Effects</h2>
-    <p class="note">Up to four. Two to four works best, or none for captions only. Claude places each one where your words fit it, and skips one nothing fits. <span class="count" id="count" aria-live="polite"></span></p>
+    <p class="note">Up to four. Two to four works best, or none for captions only. Codex places each one where your words fit it, and skips one nothing fits. <span class="count" id="count" aria-live="polite"></span></p>
     <div id="groups"></div>
   </section>
 
@@ -33,7 +33,7 @@
   <section class="pick-sec" aria-labelledby="h-script">
     <p class="step">Step 4</p>
     <h2 id="h-script">Your script</h2>
-    <p class="note">Optional. Paste what you meant to say, a blank line between ideas. It tells Claude where to cut and what the captions say.</p>
+    <p class="note">Optional. Paste what you meant to say, a blank line between ideas. It tells Codex where to cut and what the captions say.</p>
     <label class="sr-only" for="script">Your script</label>
     <textarea id="script" rows="8" placeholder="Paste your script here"></textarea>
     <label class="switch"><input type="checkbox" id="noscript"> No script. Write it from what I said.</label>
@@ -185,13 +185,13 @@
 
   function body() {
     return { captionStyle: S.captionStyle, effects: picked(), placement: S.placement, music: S.music || 'none', color: S.color, look: C.picks.look || null,
-      script: $('noscript').checked ? '' : $('script').value, noScript: $('noscript').checked, video: C.video || null };
+      script: $('noscript').checked ? '' : $('script').value, noScript: $('noscript').checked, built: C.built, video: C.video || null };
   }
   function done(msg) {
     var d = $('done'); d.innerHTML = '<h2>Started</h2><p>' + msg + '</p>'; d.classList.add('show');
     d.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   }
-  function failed(msg) { $('sum').innerHTML = '<span class="err">' + esc(msg || 'That did not save. Try again, or tell Claude your picks in the chat.') + '</span>'; $('start').disabled = false; }
+  function failed(msg) { $('sum').innerHTML = '<span class="err">' + esc(msg || 'That did not save. Try again, or tell Codex your picks in the chat.') + '</span>'; $('start').disabled = false; }
 
   $('start').addEventListener('click', function () {
     var b = body();
@@ -201,11 +201,11 @@
     if (LOCAL) {
       fetch('/api/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); }); })
-        .then(function () { done('Go back to Claude. It has your picks and starts cutting.'); })
+        .then(function () { done('Go back to Codex. It has your picks and starts cutting.'); })
         .catch(function (e) { failed(e && e.message); });
       return;
     }
-    // beside the chat: the picks go into this page's store, then one comment tells Claude to start
+    // beside the chat: the picks go into this page's store, then one comment tells Codex to start
     var summaryText = 'Start my video: ' + S.said + '.';
     window.claude.use('db').then(function (db) {
       if (!db) throw new Error();
@@ -220,8 +220,8 @@
         });
       }).catch(function () { return 'chat'; });
     }).then(function (how) {
-      done(how === 'sent' ? 'Claude has your picks and is cutting your video now. Your storyboard opens next, beside the chat.'
-                          : 'Your picks are saved. Tell Claude in the chat: <b>start</b>.');
+      done(how === 'sent' ? 'Codex has your picks and is cutting your video now. Your storyboard opens next, beside the chat.'
+                          : 'Your picks are saved. Tell Codex in the chat: <b>start</b>.');
     }).catch(function () { failed(); });
   });
 })();

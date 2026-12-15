@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The start page: every video begins here, beside the chat, before anything is cut. The member picks a caption style
-(8, each playing), 2 to 4 effects (20, each playing, in three groups by what they need), pastes a script or lets Claude
+(8, each playing), 2 to 4 effects (20, each playing, in three groups by what they need), pastes a script or lets Codex
 write it from what they said, and sets regular post or paid ad and a music vibe. Prefilled from last time, so a
 video like the last one is one press of Start.
 
@@ -17,7 +17,7 @@ video like the last one is one press of Start.
 
 Publish qa/start/pane.html with files-map.json and capabilities {"db": {}, "user": {}, "comments": {}}. Start writes the
 picks into the page's own store (collection "start", doc "current": read it with ArtifactData) and sends one comment to
-Claude ("Start my video: ..."), which wakes the session. Prints START SAVED with the picks in plain words.
+Codex ("Start my video: ..."), which wakes the session. Prints START SAVED with the picks in plain words.
 """
 import datetime
 import http.server
@@ -46,7 +46,7 @@ MAX_FX = 4
 # them, nobody is offered them.
 GROUPS = [
     ('Works on any video', '', ['snap-zoom', 'giant-captions', 'glass-word', 'lights-down', 'pinned-line', 'intertitle']),
-    ('Fits when the words are there', "Claude adds these only where your video has a list, a number, a quote or a no.",
+    ('Fits when the words are there', "Codex adds these only where your video has a list, a number, a quote or a no.",
      ['giant-number', 'list-tracker', 'receipt', 'note-wall', 'counter', 'pie', 'quote-card', 'icon-strike']),
     ('Needs something from you', 'Each needs one thing from you: a screenshot, a comment keyword, or something in the shot to point at.',
      ['page-scroll', 'live-markup', 'highlighter', 'keycaps', 'comment-box', 'arrow-note']),
@@ -190,7 +190,8 @@ def build(a, serve_mode=False):
         if f.startswith('color-') and f.endswith('.jpg'):
             os.remove(os.path.join(OUT, f))
     st = state(video if video and os.path.exists(os.path.join(OUT, 'this-video.jpg')) else None, script, look)
-    json.dump({'video': os.path.basename(video) if video else None, 'built': datetime.datetime.now().astimezone().isoformat(timespec='seconds')},
+    st['built'] = datetime.datetime.now().astimezone().isoformat()
+    json.dump({'video': os.path.basename(video) if video else None, 'built': st['built']},
               open(os.path.join(OUT, 'page.json'), 'w'))
     body, css = page(st)
     adcamp_page.write(OUT, 'New Video', body, extra_css=css)
@@ -372,7 +373,8 @@ def apply(name):
 
 def serve(a):
     """The page in a browser tab: Start posts the picks here, then this stops (START SAVED is the cue)."""
-    body, css = page(build(a, serve_mode=True))
+    state_now = build(a, serve_mode=True)
+    body, css = page(state_now)
     doc = adcamp_page.document('New Video', body, extra_css=css).encode()
     stop = threading.Event()
 
@@ -411,7 +413,12 @@ def serve(a):
                 return self.send_error(403)
             n = int(self.headers.get('Content-Length') or 0)
             try:
-                keep(clean(json.loads(self.rfile.read(min(n, 65536)))))
+                picks = json.loads(self.rfile.read(min(n, 65536)))
+                with open(os.path.join(OUT, 'page.json')) as f:
+                    current = json.load(f)
+                if not isinstance(picks, dict) or picks.get('built') != current.get('built') or state_now['built'] != current.get('built') or picks.get('video') != current.get('video'):
+                    raise ValueError('START STALE: Ask them to press Start on the page.')
+                keep(clean(picks))
             except (ValueError, TypeError) as e:
                 body = json.dumps({'error': str(e)}).encode()
                 self.send_response(400)

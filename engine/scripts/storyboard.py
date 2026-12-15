@@ -10,9 +10,9 @@ words said, what moves on screen, what you hear. On top, what the edit still nee
 config), if anything. The page wears the AdCamp look (scripts/adcamp_page.py).
 
 Writes qa/<name>/storyboard/ with its stills in frames/, two ways to review:
-  - pane.html, published in the Claude app's pane with every frame (files.json) and
+  - pane.html, published in the Codex app's pane with every frame (files.json) and
     capabilities {"comments": {"composer_only": true}}: a Comment button per part opens the app's own comment box,
-    and the comment goes to Claude (read it with ArtifactComments; the thread sits on the part, #b03).
+    and the comment goes to Codex (read it with ArtifactComments; the thread sits on the part, #b03).
   - index.html, the fallback in a browser tab: python3 scripts/review_server.py <name> --until-done, a note box per
     part, Save notes and Done. Notes land in qa/<name>/storyboard/notes.json.
 When scripts/cover_options.py has written three covers (qa/<name>/covers.json), a "Your cover" row sits above Part 01:
@@ -194,8 +194,8 @@ def main():
     adcamp_page.write(out_dir, html.escape(title), local, extra_css=STORYBOARD_CSS, pane_body=pane)
     files = ['pane.html'] + ['frames/' + f for f in sorted(os.listdir(fr_dir))] + ['covers/cover-%s.jpg' % c['x'] for c in covers]
     adcamp_page.files_map(out_dir, files[1:])
-    print('storyboard: qa/%s/storyboard/pane.html (%d parts, %d stills%s). In the Claude app publish pane.html with its frames '
-          '(files.json). Elsewhere: python3 scripts/review_server.py %s --until-done'
+    print('storyboard: qa/%s/storyboard/pane.html (%d parts, %d stills%s). Use the local review page: '
+          'python3 scripts/review_server.py %s --until-done'
           % (name, len(rows), len(files) - 1, ', %d needs' % len(needs) if needs else '', name))
 
 
@@ -225,7 +225,7 @@ def cover_row(name, cfg, out_dir):
 
 
 def page_bodies(title, length, rows, needs, covers=()):
-    """The storyboard's body twice: for the pane (a comment button per part, the Claude app's own comment loop) and
+    """The storyboard's body twice: for the pane (a comment button per part, the Codex app's own comment loop) and
     for a local tab (a note box per part, Save notes and Done). covers: the "Your cover" row above Part 01."""
     words = html.escape(title).split(' ')
     head = ' '.join(words[:-1]) + (' ' if len(words) > 1 else '') + '<span class="y">%s</span>' % words[-1]
@@ -248,9 +248,9 @@ def page_bodies(title, length, rows, needs, covers=()):
     hero = ('{top}<header class="hero"><span class="eyebrow-pill">Nothing renders until you say go</span><h1>{head}</h1>'
             '<p class="lede">{how}</p></header>{need}')
     pane_how = ('Every part of your video, before a single frame renders. To change a part, press <b>Comment on this part</b>, '
-                'say what you want, and send it to Claude. When it all looks right, tell Claude to render it.')
+                'say what you want, and send it to Codex. When it all looks right, tell Codex to render it.')
     local_how = ('Every part of your video, before a single frame renders. Leave a note on any part you want changed. '
-                 '<b>Save notes</b> keeps them as you go. Press <b>Done</b> when you have finished, and Claude takes it from there.')
+                 '<b>Save notes</b> keeps them as you go. Press <b>Done</b> when you have finished, and Codex takes it from there.')
     top = adcamp_page.top('Video System', 'Storyboard &middot; %s' % length)
     btn = '<div class="beat-act"><button type="button" class="btn btn-ghost" data-comment hidden>Comment on this part</button></div>'
     def cover_sec(act, how):
@@ -269,7 +269,7 @@ def page_bodies(title, length, rows, needs, covers=()):
     pane = ('<main class="page">' + hero.format(top=top, head=head, how=pane_how, need=need)
             + cover_sec(cov_btn, 'Pick the one you like best. Press <b>Comment on this cover</b> and say so, or ask for different words.')
             + ''.join(row(r, btn) for r in rows)
-            + '<p class="foot end">Looks right? Tell Claude to render it. Want a change after that? Comment on the part here, '
+            + '<p class="foot end">Looks right? Tell Codex to render it. Want a change after that? Comment on the part here, '
               'and the new version lands next to the first.</p></main>' + PANE_JS)
     note = ('<label class="note"><span class="label">Note for part {n:02d}</span><textarea data-beat="{id}" rows="2" '
             'placeholder="Anything to change here? Leave it blank if it looks good."></textarea></label>')
@@ -317,7 +317,7 @@ ol.needs a { color: var(--yellow); font-weight: 700; }
 """
 
 PANE_JS = """<script>
-// Each part's button opens the Claude app's own comment box on that part. The comment goes to Claude from there.
+// Each part's button opens the Codex app's own comment box on that part. The comment goes to Codex from there.
 (function () {
   var tries = 0;
   function start() {
@@ -370,7 +370,7 @@ LOCAL_JS = """<script>
   });
   document.getElementById('go').addEventListener('click', function () {
     var n = collect(), c = count(n); n.push({ beat: 'all', text: 'go' });
-    send(n, c ? 'Sent ' + c + ' note' + (c > 1 ? 's' : '') + ' to Claude. A new draft comes next.' : 'Done. Tell Claude in the chat to render it, and it makes the final video.');
+    send(n, c ? 'Sent ' + c + ' note' + (c > 1 ? 's' : '') + ' to Codex. A new draft comes next.' : 'Done. Tell Codex in the chat to render it, and it makes the final video.');
   });
 })();
 </script>"""

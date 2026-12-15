@@ -9,7 +9,7 @@ means they chose cover B on the cover row (it prints COVER PICKED b: run cover_o
 row with "used": true was put on already (cover_options.py marks it on the pick): never apply it again.
 Each save replaces the notes for the beats it sends (an empty text clears one) and keeps the rest. Standard
 library only. Ctrl+C stops it. --until-done prints "STORYBOARD DONE <n> notes" and stops once they press Done
-(or after an hour without a visit: "STORYBOARD CLOSED"), so Claude, running it in the background, hears when
+(or after an hour without a visit: "STORYBOARD CLOSED"), so Codex, running it in the background, hears when
 they have finished.
 """
 import datetime
@@ -54,6 +54,10 @@ def main():
 
         def log_message(self, *a):
             pass
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
 
         def do_GET(self):
             if not adcamp_page.local_host_ok(self):
