@@ -5,6 +5,11 @@ const path = require('node:path');
 const {bundle} = require('@remotion/bundler');
 const {openBrowser, renderStill, selectComposition} = require('@remotion/renderer');
 
+if (process.argv.includes('--help')) {
+  console.log('usage: review_frames.cjs <reel> <frames...>');
+  process.exit(0);
+}
+
 async function review(id, frames) {
   if (!id || !/^[a-zA-Z0-9_-]+$/.test(id) || !frames.length || frames.some(f => !/^\d+$/.test(f))) {
     throw Error('usage: node scripts/review_frames.cjs <reel> <frame> [frame ...]');

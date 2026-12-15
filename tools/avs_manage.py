@@ -5,7 +5,7 @@
     avs update <folder>                       an AVS folder (the plugin's, after a plugin update)
     avs update --check [--plugin <folder>]    is there a newer version? One line, no changes:
         UPDATE NONE | UPDATE SKIPPED <why> | UPDATE SYNC <folder> | UPDATE AVAILABLE <old> -> <new>: <what's new>
-      GitHub is asked at most once a day (runtime/update-check.json). A Windows PC reads the windows-preview line.
+      GitHub is asked at most once a day (runtime/update-check.json). A Windows PC reads the codex-preview line.
     avs uninstall [--yes] [--delete-videos]   remove the AVS folder and the skill. Finished videos, caption drafts and
       carousel slides are copied to AVS-videos on the Desktop first, unless --delete-videos.
 """
@@ -79,10 +79,16 @@ def check(argv):
 def copy_in(src, dst):
     """Code and docs only, by content: reels, inputs, renders, qa, styles, picks and runtime are never in the package."""
     n = 0
+    from pathlib import Path
+    sys.path.insert(0,os.path.join(AVS,'codex'))
+    from maintenance import managed
     for dp, dns, fns in os.walk(src):
         rel = os.path.relpath(dp, src)
         dns[:] = [d for d in dns if d not in ('.git', '.claude-plugin') and os.path.join(rel, d).replace(os.sep, '/') != 'engine/src/methodology/reels']
         for f in fns:
+            path = Path(rel)/f
+            if not managed(path) and path.as_posix() not in ('avs','avs.cmd','bootstrap.ps1','bootstrap.sh'):
+                continue
             s, d = os.path.join(dp, f), os.path.join(dst, rel, f)
             if os.path.exists(d) and filecmp.cmp(s, d, shallow=False):
                 continue
@@ -154,10 +160,10 @@ def update(argv):
         open(os.path.join(RT, '.via-plugin'), 'w').write(os.path.abspath(src))
     reg = 'import sys; sys.path.insert(0, "scripts"); import gen_reel_config as g; g.register(sys.argv[1], False)'
     for c in glob.glob(os.path.join(ENG, 'src', 'methodology', 'reels', '*.config.ts')):
-        subprocess.run([sys.executable, '-c', reg, os.path.basename(c)[:-len('.config.ts')]], cwd=ENG, env=A.env(), capture_output=True)
+        subprocess.run([sys.executable, '-c', reg, os.path.basename(c)[:-len('.config.ts')]], cwd=ENG, env=A.env(), capture_output=True,check=True)
     new_launcher = os.path.join(AVS, 'tools', 'avs.py')   # the new version's own steps
     for step in ('npm', 'cutout', 'ytdlp', 'skill'):
-        subprocess.run([sys.executable, new_launcher, 'install', '--step', step], env=A.env())
+        subprocess.run([sys.executable, new_launcher, 'install', '--step', step], env=A.env(),check=True)
     if os.path.exists(os.path.join(RT, '.via-plugin')) and src == '--latest':
         print('One more step for the plugin: open Plugins, then Manage plugins, and update AVS.')
     open(os.path.join(RT, '.installed'), 'a').close()   # an install that updates is a finished install
@@ -195,9 +201,11 @@ def uninstall(argv):
         print('Cancelled.')
         return 1
     if keep:
+        if os.path.lexists(desk):
+            desk=tempfile.mkdtemp(prefix='AVS-videos-',dir=P.desktop())
         out = os.path.join(ENG, 'out')
-        skip_dirs, skip_files = {'drafts', 'sample-companions'}, {'sample.mp4', 'sample-phone.mp4', 'font-sheet.png', 'setup-check.png'}
-        if glob.glob(os.path.join(out, '*.mp4')):   # their finished videos: never the drafts or the install test's
+        skip_dirs, skip_files = {'drafts', 'sample-companions'}, {'sample.mp4', 'sample-phone.mp4', 'sample-caption.txt', 'font-sheet.png', 'setup-check.png'}
+        if os.path.isdir(out):   # their finished videos: never the drafts or the install test's
             for dp, dns, fns in os.walk(out):
                 dns[:] = [d for d in dns if d not in skip_dirs and not d.startswith('.')]
                 for f in fns:

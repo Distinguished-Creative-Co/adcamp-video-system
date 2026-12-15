@@ -224,6 +224,14 @@ def render(name):
     stem = os.path.splitext(os.path.basename(o))[0]
     say('     companion pack: covers + static ads from the same config -> out/%s-companions/' % stem)
     py('companions.py', name, stem)   # a re-render keeps the first version's pack too
+    py('post_kit.py', name)
+    caption = out([PY,os.path.join('scripts','post_kit.py'),name,'--hand-over'])
+    if caption.returncode:
+        raise Stop(caption.stderr, caption.returncode)
+    with open(os.path.join(ENG,'out',stem+'-caption.txt'),'w',encoding='utf-8') as target:
+        target.write(caption.stdout)
+    if A.small('phone-copy',[o]):
+        raise Stop('The phone copy failed.',1)
     print('RENDERED %s' % o)
     print('\nrendered %s  The gates are not the edit: look at qa/%s/stills/sheet.png and watch it once, sound on.' % (o, name))
     return 0

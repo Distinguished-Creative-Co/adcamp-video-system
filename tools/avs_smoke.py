@@ -225,7 +225,7 @@ open(sys.argv[2], 'w').write(bt['id'])
 '''
 CLEANUP = r'''
 import os, re, shutil, glob
-for d in ['styles/install-check', 'styles/install-check-mix', 'carousels/install-check', 'qa/sample-big-energy/options-b01.json',
+for d in ['styles/install-check', 'styles/install-check-mix', 'carousels/install-check', 'out/carousels/install-check', 'qa/sample-big-energy/options-b01.json',
           'src/methodology/reels/sample-soft-story.config.ts'] + glob.glob('out/drafts/sample*'):
     if os.path.isdir(d):
         shutil.rmtree(d)
@@ -269,6 +269,9 @@ def part2():
     must(py('approve_reel.py', 'sample', '--by', 'install test (sample clip)'), 'error: the approval was refused')
     rm('out/sample.mp4', 'out/sample-v*.mp4')   # the test's own video: a re-run replaces it
     reel(RAW, 'sample', '--render')
+    for file in ('sample-phone.mp4','sample-caption.txt'):
+        if not os.path.getsize(E(ENG,'out',file)):
+            fail('empty delivery file ' + file)
     must(code(FRAME0, 'out/sample.mp4', 'qa/sample/storyboard/covers/cover-c.png'), '')
     ok("the render's first frame is the picked cover C, as its still shows it")
 
@@ -489,6 +492,12 @@ def main(argv):
     os.environ.update(A.env())
     os.chdir(ENG)   # as smoke_test.sh's `cd "$ENG"`: the sample's path below is the engine folder's
     start = time.time()
+    marker=E(A.RT,'.sample-test')
+    if not os.path.exists(marker):
+        if any(glob.glob(p) for p in ('out/sample*.mp4','src/methodology/reels/sample*.config.ts','styles/install-check*','carousels/install-check','out/carousels/install-check','script/sample.txt')):
+            print('error: existing work uses the sample name')
+            return 1
+        open(marker,'a').close()
     T = tempfile.mkdtemp(prefix='avs-smoke-')
     keep = {}
     try:

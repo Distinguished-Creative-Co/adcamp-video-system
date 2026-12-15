@@ -627,11 +627,11 @@ Only uninstall when the member asks. Never do it to fix a failure.
 
 ## 14. Windows differences
 
-The Windows preview (0.9.4, branch `windows-preview`) is the same product with the same rules. Only what follows differs. Where a Mac command appears in sections 3 to 13, use the Windows equivalent here. The member lines are the same except where this section says otherwise (and "Mac" becomes "PC", "Finder" becomes "File Explorer").
+The Windows preview (based on 0.9.4, branch `codex-preview`) is the same product with the same rules. Only what follows differs. Where a Mac command appears in sections 3 to 13, use the Windows equivalent here. The member lines are the same except where this section says otherwise (and "Mac" becomes "PC", "Finder" becomes "File Explorer").
 
 ### 14.1 The launcher replaces the AVS prefix
 
-On Windows every AVS command goes through a launcher in the AVS folder, written `avs`. In PowerShell it is `& "$HOME\AVS\avs.cmd" <command>`. In Git Bash it is `"$HOME/AVS-Codex/avs.cmd" <command>`. The launcher sets its own environment on every call (AVS's own Python, ffmpeg and Node first, the model folders), so there is no prefix and no `cd`. Engine scripts run as `avs run <script> <arguments>`, from the engine folder, each with the Python or Node it needs, so a path like `script/<name>.txt` in a command is the engine folder's. `avs --help` lists the verbs.
+On Windows every AVS command goes through a launcher in the AVS folder, written `avs`. In PowerShell it is `& "$HOME\AVS-Codex\avs.cmd" <command>`. In Git Bash it is `"$HOME/AVS-Codex/avs.cmd" <command>`. The launcher sets its own environment on every call (AVS's own Python, ffmpeg and Node first, the model folders), so there is no prefix and no `cd`. Engine scripts run as `avs run <script> <arguments>`, from the engine folder, each with the Python or Node it needs, so a path like `script/<name>.txt` in a command is the engine folder's. `avs --help` lists the verbs.
 
 | Mac | Windows |
 |---|---|
@@ -661,12 +661,14 @@ Quote handling on Windows:
 - Never put text with quotes in it on a command line (Windows PowerShell 5.1 splits it into pieces). Write it to a file in your scratchpad with the write tool and pass the file: `avs run <script> ... @file=<that file>` hands the file's text to the script as one argument. Plain paths and words without quotes are fine, even with spaces, in quotes.
 - Temporary files go in your scratchpad. Never a shell one-liner for files: the launcher has a verb for each (`avs flag`, `avs backup-config`, `avs words`, `avs inbox-done`, `avs clean`, `avs phone-copy`, `avs open`).
 
+Use `avs run readback.py`, `avs run treatments.py` and `avs run review_frames.cjs` in place of the corresponding Python or Node commands in quality.md.
+
 ### 14.2 Session start changes
 
-- **Setup started but did not finish:** `~/AVS-Codex/runtime/base` exists and `~/AVS-Codex/runtime/.installed` does not. Run `avs doctor` quietly. If it ends with "All set" (its test video passed): `avs flag installed` and treat it as set up. Otherwise say "Setup didn't finish last time. I'll pick up where it stopped." and follow `~/AVS-Codex/INSTALL.md` from step 1.
-- **Not set up yet:** no `~/AVS-Codex/runtime/base`. Plugin path: run the `bootstrap.ps1 -FromPlugin` command above, then open `~/AVS-Codex/INSTALL.md` and follow it from step 0's "Tell the person" bullet.
-- **Fresh install from the folder:** the folder may be in a `adcamp-video-system-windows-preview` folder from GitHub. Move it with PowerShell `Move-Item "<this folder>" "$HOME\AVS"`. The first install step is `bootstrap.ps1`, which fetches AVS's own Python. Never ask for an administrator. Nothing here needs one, except Microsoft's free Visual C++ runtime on a PC that lacks it, which the member installs themselves from the link the check prints. The install ends with `avs doctor` (all OK), `avs smoke`, and their look (INSTALL.md 2b).
-- **Update check:** `avs update --check` (with `--plugin "<plugin root>"` from the plugin). Same four outputs.
+- **Setup started but did not finish:** `~/AVS-Codex/runtime/base` exists and `~/AVS-Codex/runtime/.installed` does not. Run `avs doctor` quietly. If it ends with "All set" (its test video passed): `avs flag installed` and treat it as set up. Otherwise say "Setup didn't finish last time. I'll pick up where it stopped." and follow `~/AVS-Codex/INSTALL-WINDOWS.md` from step 1.
+- **Not set up yet:** no `~/AVS-Codex/runtime/base`. Use WINDOWS.md and INSTALL-WINDOWS.md.
+- **Fresh install from the folder:** the folder may be in a `adcamp-video-system-codex-preview` folder from GitHub. Move it with PowerShell `Move-Item "<this folder>" "$HOME\AVS-Codex"`. The first install step is `bootstrap.ps1`, which fetches AVS's own Python. Never ask for an administrator. Nothing here needs one, except Microsoft's free Visual C++ runtime on a PC that lacks it, which the member installs themselves from the link the check prints. The install ends with `avs doctor` (all OK), `avs smoke`, and their look (INSTALL-WINDOWS.md 2b).
+- **Update check:** `avs update --check`. Same four outputs.
 - **Installed rules:** never move or rename the folder (its runtime records its paths). Something broken: `avs doctor`. A new version: `avs update --latest` or `avs update <path to a new zip>`. Remove everything: `avs uninstall --yes`, only when the member asks.
 
 ### 14.3 Requirements and the PC check
@@ -698,14 +700,14 @@ Quote handling on Windows:
 - "How do I get my video onto my computer?": "From an iPhone: open icloud.com/photos on your PC and download it, or plug the phone in with its cable. From an Android: photos.google.com or the cable. Save it in your AVS inbox, then say make a reel." Offer to open the inbox.
 - "Make an AVS report" (or a step failed twice): `avs report`. It saves AVS-report on their Desktop with no videos, no transcript and no personal details. Then: "The report is on your Desktop. Please post it in the AdCamp member group so Chris can look at it."
 - Styles from reels, logged-in posts: on a PC the browser's login cannot be borrowed reliably, so only the file way. `EXAMPLE FAILED LOGIN`: "That post only shows to a logged-in visitor. Save the video from the app and drop the file in here." Any other failure: ask for another link or the file.
-- Font sheet is INSTALL.md step 13 on Windows (step 12 on Mac).
+- Font sheet is INSTALL-WINDOWS.md step 13 on Windows (step 12 on Mac).
 - The cutout and example Pythons are chosen by the launcher, so there is no `$AVS_MATTE_PYTHON`.
 
 ### 14.6 Coach Chris and the start guide on Windows
 
 - Coach Chris instructions: fixes are given as "tell Codex: run avs doctor". Never suggest an administrator prompt (except Microsoft's Visual C++ runtime when AVS asks for it), turning off antivirus, deleting, moving or renaming anything inside the AVS folder, or editing AVS's own files by hand. When something breaks it asks for what they were doing, the exact error text or a screenshot, and their PC (Windows 10 or 11, and its memory, like 8 or 16 GB), and, when a step failed twice, tells them to say "make an AVS report" and post it in the AdCamp member group. Setup takes about an hour on a PC, more on a slower one, and the test video is often 20 to 40 minutes of that. The first fix for most install problems is "run avs doctor and fix what it says is missing". Stuck bugs go to the AdCamp member group with the AVS report, the error text or a screenshot.
 - `coach/README.md` (Windows) says to send members to the AdCamp member group, not the community, for anything still stuck after two tries.
-- The start guide for Windows says it is a preview. What was checked: a test computer running Windows installs AVS from nothing and makes the test video, and that check runs again every time AVS changes. What was not checked yet: a person using it in the Codex app on a home or office PC. The plugin to install is "AdCamp Video System for Windows (Preview)". The marketplace link points at the `windows-preview` branch. The install line downloads the `windows-preview` zip with `curl.exe` and unpacks it with `tar.exe`, not git. A member with a Mac is told AVS for Mac is the finished version. Members bring their video over by iCloud Photos on the web, a phone cable, or Google Photos.
+- The start guide for Windows says it is a preview. What was checked: a test computer running Windows installs AVS from nothing and makes the test video, and that check runs again every time AVS changes. What was not checked yet: a person using it in the Codex app on a home or office PC. The plugin to install is "AdCamp Video System for Windows (Preview)". The marketplace link points at the `codex-preview` branch. The install line downloads the `codex-preview` zip with `curl.exe` and unpacks it with `tar.exe`, not git. A member with a Mac is told AVS for Mac is the finished version. Members bring their video over by iCloud Photos on the web, a phone cable, or Google Photos.
 - Everything else (rules, looks, effects, music, carousels, approval, storyboard, hand over) is identical to the Mac edition.
 
 ---

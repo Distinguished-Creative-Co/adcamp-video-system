@@ -643,7 +643,7 @@ def doctor(a):
               '\nSomething is missing: run the step shown.')
         return 1
     if tv == 'passed':
-        print('\nAll set. In Claude Code: "make a reel".')
+        print('\nAll set. In Codex: "make a reel".')
         return 0
     if tv == 'none':   # setup's own checkup comes before the test video: everything it installs is there
         print('\nEverything is installed. The last setup step is the test video: avs smoke')
@@ -822,11 +822,12 @@ def run_script(argv):
     s, rest = os.path.basename(argv[0]), argv[1:]
     # @file=<path>: that file's text as ONE argument, so JSON and quoted words never cross a Windows shell's quoting
     rest = [open(x[6:], encoding='utf-8').read().strip() if x.startswith('@file=') and os.path.isfile(x[6:]) else x for x in rest]
-    path = os.path.join('scripts', s)
+    path = (os.path.join(AVS,'codex',s) if s in ('readback.py','treatments.py')
+            else os.path.join('scripts', s))
     if not os.path.exists(os.path.join(ENG, path)):
         print('no script %s in engine/scripts' % s)
         return 2
-    if s.endswith('.mjs'):
+    if s.endswith(('.mjs','.cjs')):
         cmd = [P.node_exe(RT), path]
     elif s in WX_SCRIPTS:
         cmd = [P.venv_python(WHISPERX), path]

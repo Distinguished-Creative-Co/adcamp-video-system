@@ -67,3 +67,32 @@ jobs:
       - name: the bootstrap stops with one plain sentence on an ARM PC
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\ci\arm-stop.ps1
+  mac:
+    if: github.ref == 'refs/heads/codex-preview'
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: the same launcher on a Mac, PATH scrubbed, a folder with a space
+        shell: bash
+        run: |
+          A="$RUNNER_TEMP/Jane Doe/AVS"; mkdir -p "$A"; rsync -a --exclude .git --exclude .github ./ "$A/"
+          export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+          sh "$A/bootstrap.sh"
+          "$A/avs" install --all --accent '#2E7D5B' --sans inter --serif fraunces --name 'Test Practice' --handle '@avs_test'
+          "$A/avs" doctor | tee "$RUNNER_TEMP/doctor.txt"
+          "$A/avs" smoke 2>&1 | tee "$RUNNER_TEMP/smoke.txt"; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-install
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/doctor.txt
+            ${{ runner.temp }}/Jane Doe/AVS/runtime/steps.log
+            ${{ runner.temp }}/Jane Doe/AVS/runtime/logs
+            ${{ runner.temp }}/Jane Doe/AVS/engine/out/setup-check.png
+            ${{ runner.temp }}/smoke.txt
+            ${{ runner.temp }}/Jane Doe/AVS/engine/out/sample.mp4
+            ${{ runner.temp }}/Jane Doe/AVS/engine/script/word-timings
+            ${{ runner.temp }}/Jane Doe/AVS/engine/script/sample-takes.md

@@ -4,7 +4,10 @@ $ErrorActionPreference = 'Continue'
 $A = Join-Path $env:RUNNER_TEMP 'Jane Doe\AVS'
 $skill = Get-Content -LiteralPath "$A\codex\PLAYBOOK.md" -Raw
 $bad = @()
-$scripts = [regex]::Matches($skill, 'avs run ([a-z_]+\.(?:py|mjs))') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+if (!(Test-Path "$HOME\.agents\skills\avs-preview\.avs-preview-root")) { $bad += 'missing preview skill' }
+if (Test-Path "$HOME\.claude\skills\avs") { $bad += 'unexpected legacy skill' }
+if (!(Test-Path "$A\runtime\.local-pages")) { $bad += 'local pages are off' }
+$scripts = [regex]::Matches($skill, 'avs run ([a-z_]+\.(?:py|mjs|cjs))') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
 foreach ($s in $scripts) {
   $null = & "$A\avs.cmd" run $s --help 2>&1; $rc = $LASTEXITCODE
   if ($rc -ne 0) { $bad += "avs run $s --help: exit $rc" }
