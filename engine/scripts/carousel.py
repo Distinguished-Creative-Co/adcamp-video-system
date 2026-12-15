@@ -4,11 +4,11 @@
     python3 scripts/carousel.py new "<title>" [--from-reel <reel>] [--style <style>] [--size 4:5|1:1]
     python3 scripts/carousel.py frames <reel> --at 3.2,7.5 --out <carousel folder>      stills from the reel's cut
     python3 scripts/carousel.py check <carousel folder>                                  every word on every slide
-    python3 scripts/carousel.py render <carousel folder> [--pane]                        slides/*.png, pane.html, preview.html
+    python3 scripts/carousel.py render <carousel folder> [--pane] [--slide N]                        slides/*.png, pane.html, preview.html
     python3 scripts/carousel.py open <carousel folder>                                   the swipe preview again
 
 A carousel is a folder carousels/<slug>/ holding carousel.json (the words for every slide and the post caption,
-written by Claude and approved by the member BEFORE any render), assets/ (pictures), slides/ and preview.html.
+written by Codex and approved by the member BEFORE any render), assets/ (pictures), slides/ and preview.html.
 The look comes from a saved style (its caption face and key color) and brand.json (handle, photo, accent).
 Slide fields: src/components/slides/Slide.tsx. Nothing is posted.
 """
@@ -171,7 +171,7 @@ def cmd_check(a):
 
 
 def write_pages(d, doc, names):
-    """The swipe preview on the AdCamp kit: pane.html for the Claude app's pane (a comment button on the slide in view;
+    """The swipe preview on the AdCamp kit: pane.html for the Codex app's pane (a comment button on the slide in view;
     publish it with every file in files.json and capabilities {"comments": {"composer_only": true}}) and preview.html
     for a browser tab."""
     import adcamp_page
@@ -184,9 +184,9 @@ def write_pages(d, doc, names):
     cap = html.escape(doc.get('caption') or '')
 
     def body(pane):
-        how = ('Swipe through. To change a slide, press <b>Comment on this slide</b> and send it to Claude. When it is right, '
+        how = ('Swipe through. To change a slide, press <b>Comment on this slide</b> and send it to Codex. When it is right, '
                'the slides are ready in your carousel folder.' if pane else
-               'Swipe through, or use the arrows. Tell Claude in the chat what to change on any slide.')
+               'Swipe through, or use the arrows. Tell Codex in the chat what to change on any slide.')
         btn = ('<button type="button" class="btn btn-ghost" id="cm" hidden>Comment on this slide</button>' if pane else '')
         return ('<main class="page narrow">' + adcamp_page.top('Video System', 'Carousel &middot; %d slides' % n) +
                 '<header class="hero"><span class="eyebrow-pill">%s</span><h1>%s</h1><p class="lede">%s</p></header>'
@@ -238,7 +238,7 @@ CAR_JS = """<script>
       var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); s.textContent = 'Selected. Press Command C to copy.';
     });
   };
-  // in the Claude app's pane: comment on the slide in view, through the app's own comment box
+  // in the Codex app's pane: comment on the slide in view, through the app's own comment box
   var cm = document.getElementById('cm'), tries = 0;
   function start() {
     if (!cm) return;
@@ -267,9 +267,23 @@ def cmd_render(a):
         sys.exit('carousel: the words are not approved yet. Show the member the copy (carousel.py check), and after a clear yes '
                  'set "approved": true in carousel.json. (--draft renders anyway, marked as a draft in the preview.)')
     out = os.path.join(d, 'slides')
-    for f in glob.glob(os.path.join(out, '*.png')):
-        os.remove(f)
+    slug = doc['slug']
+    if not re.fullmatch(r'[a-z0-9_-]+', slug):
+        sys.exit('carousel: invalid slug')
+    names = ['%s-%02d.png' % (slug, i+1) for i in range(len(doc['slides']))]
+    index = None
+    if '--slide' in a:
+        try:
+            index = int(a[a.index('--slide')+1]) - 1
+            if not 0 <= index < len(names):
+                raise ValueError
+        except (ValueError, IndexError):
+            sys.exit('carousel: choose an existing slide number')
+        if sorted(os.listdir(out)) != sorted(names):
+            sys.exit('carousel: render the full set first')
     os.makedirs(out, exist_ok=True)
+    staging = tempfile.TemporaryDirectory(dir=d)
+    render_dir = staging.name
     props = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False)
     json.dump({'doc': doc}, props)
     props.close()
@@ -277,26 +291,39 @@ def cmd_render(a):
     # may not have one: a home folder with a dot in it (C:\Users\first.last, /Users/first.last) made it refuse the
     # slides. Hand it the path from the engine folder (the renderer runs there, and slugs never hold a dot).
     try:
-        rel = os.path.relpath(out, ROOT)
+        rel = os.path.relpath(render_dir, ROOT)
     except ValueError:   # a carousel on another drive
         rel = '..'
-    target = out if rel.startswith('..') else rel
+    target = render_dir if rel.startswith('..') else rel
     cmd = REMOTION + ['render', 'src/methodology/index.ts', 'Carousel', target, '--sequence', '--image-format=png',
            '--props=' + props.name, '--public-dir=' + d, '--log=error']
+    if index is not None:
+        cmd.append('--frames=%d-%d' % (index, index))
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     os.remove(props.name)
     if p.returncode != 0:
         sys.exit('carousel: render failed: ' + (p.stderr or p.stdout)[-600:])
-    frames = sorted(glob.glob(os.path.join(out, '*.png')))
-    names = []
-    for i, f in enumerate(frames, 1):
-        dst = os.path.join(out, '%s-%02d.png' % (doc['slug'], i))
-        os.replace(f, dst)
-        names.append(os.path.basename(dst))
+    frames = sorted(glob.glob(os.path.join(render_dir, '*.png')))
+    wanted = names if index is None else [names[index]]
+    if len(frames) != len(wanted):
+        sys.exit('carousel: incomplete render')
+    for f, name in zip(frames, wanted):
+        os.replace(f, os.path.join(out, name))
+    staging.cleanup()
+    for old in set(os.listdir(out)) - set(names):
+        if re.fullmatch(re.escape(slug) + r'-[0-9]+\.png', old):
+            os.remove(os.path.join(out, old))
     write_pages(d, doc, names)
-    print('carousel: %d slides in %s. In the Claude app publish %s with its slides (files.json). Elsewhere the preview is %s'
-          % (len(names), os.path.relpath(out, ROOT), os.path.relpath(os.path.join(d, 'pane.html'), ROOT),
-             os.path.relpath(os.path.join(d, 'preview.html'), ROOT)))
+    if doc.get('approved') and '--draft' not in a:
+        dest = pathlib.Path(ROOT, 'out', 'carousels', slug)
+        dest.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            shutil.copy2(os.path.join(out, name), dest / name)
+        for old in dest.glob(slug + '-*.png'):
+            if old.name not in names and old.stem[len(slug)+1:].isdigit():
+                old.unlink()
+        (dest / 'caption.txt').write_text(doc.get('caption') or '', encoding='utf-8')
+    print('carousel: %d slides in %s' % (len(names), out))
     for n in notes:
         print('note: ' + n)
     if '--no-open' not in a and '--pane' not in a:
