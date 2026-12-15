@@ -55,10 +55,7 @@ def kinds(join_free):
     ]
 
 
-def main():
-    base = sys.argv[1] if len(sys.argv) > 1 else next((b for b in ('sample', 'zz-avs-sample-clean-talk') if os.path.exists(reel_config.config_path(b))), None)
-    if not base:
-        sys.exit('test_effect_kinds: no base reel (give one)')
+def fixture(base):
     cfg = reel_config.load(base)
     if any(sc['mode'] != 'full' for sc in cfg['scenes']):
         sys.exit('test_effect_kinds: %s has panels; give a full-frame reel' % base)
@@ -86,6 +83,14 @@ def main():
     text = open(reel_config.config_path(base)).read().replace('"id": "%s"' % base, '"id": "%s"' % NAME, 1)
     text = L.remove_key(text, 'effects')
     text = L.add_effects(text, [e for e in cfg.get('effects') or [] if e['kind'] == 'transition'] + fx, 'every kind')
+    return text, fx
+
+
+def main():
+    base = sys.argv[1] if len(sys.argv) > 1 else next((b for b in ('sample', 'zz-avs-sample-clean-talk') if os.path.exists(reel_config.config_path(b))), None)
+    if not base:
+        sys.exit('test_effect_kinds: no base reel (give one)')
+    text, fx = fixture(base)
     made = [reel_config.config_path(NAME)] + [os.path.join(ROOT, 'script', NAME + s) for s in ('-scene-map.md', '-post.md', '-ad.md')]
     proof = os.path.join(ROOT, 'public', 'proof', 'kinds-test.png')
     fails = []
