@@ -39,6 +39,13 @@ def build(base, st, vid):
         s = reshape(s, style)
     s, bc, strip_notes = strip_look(s, bc, st, styled, start_picks(base).get('effects') or [] if vid == base else [])
     s, notes = styles_lib.apply_overlay(s, st, bc)
+    s = styles_lib.remove_key(s, 'motionLab')
+    allowed = st.get('effects_allowed') or []
+    if style == 'hype' and allowed and bc.get('placement') != 'paid':
+        policy = {'cards': 'card' in allowed or 'list-tracker' in allowed,
+                  'reply': 'pinned-line' in allowed}
+        if any(policy.values()):
+            s = styles_lib.set_key(s, 'motionLab', policy, 'automatic spoken cues')
     notes = strip_notes + notes
     if style == 'minimal' and ((bc.get('cover') or {}).get('title') or bc.get('inserts') or bc.get('backText')):
         notes.append('%s is captions only: the cover title, words behind you and the follow card or clips are not in it' % st['name'])

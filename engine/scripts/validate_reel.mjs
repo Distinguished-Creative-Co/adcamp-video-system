@@ -8,13 +8,15 @@ import path from 'node:path';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const name = process.argv[2];
 if (name === '--help' || name === '-h') { console.log('usage: validate_reel.mjs <name>'); process.exit(0); }   // --help: the usage, nothing else
-if (!name) { console.error('usage: validate_reel.mjs <name>'); process.exit(2); }
+if (!name || !/^[a-zA-Z0-9_-]+$/.test(name)) { console.error('usage: validate_reel.mjs <name>'); process.exit(2); }
 
 const entry = `
 import { validateReel } from './src/methodology/ReelConfig';
+import { direct } from './src/motionLab/direct';
 import cfg from './src/methodology/reels/${name}.config';
 validateReel(cfg);
-console.log('validateReel: ' + cfg.id + ' OK (' + cfg.frames + ' frames, ' + cfg.scenes.length + ' scenes, ' + cfg.swaps.length + ' swaps)');
+if (process.argv.includes('--motion')) console.log(JSON.stringify(direct(cfg),null,2));
+else console.log('validateReel: ' + cfg.id + ' OK (' + cfg.frames + ' frames, ' + cfg.scenes.length + ' scenes, ' + cfg.swaps.length + ' swaps)');
 `;
 const out = await build({
   stdin: { contents: entry, resolveDir: root, loader: 'ts' },

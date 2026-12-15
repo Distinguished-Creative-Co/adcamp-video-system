@@ -107,6 +107,10 @@ def what_moves(cfg, bt):
                      'funnel': 'Funnel', 'decision': 'Decision'}.get(k, k)
             extra = s['content'].get('title') or s['content'].get('value') or s.get('kicker') or ''
             out.append('%s slides in at %s%s' % (label, tc(s['in']), (': ' + extra) if extra else ''))
+    for cue in cfg.get('_motion', []):
+        if a <= cue['start'] < b:
+            labels = [' '.join(filter(None, [beat['text'], beat.get('detail')])) for beat in cue['beats']]
+            out.append('Animated at %s · %s' % (tc(cue['start']), ' → '.join(labels)))
     for n in cfg.get('inserts') or []:
         if overlaps(n, a, b):
             out.append('Follow card' if n['kind'] == 'follow' else 'Your clip%s' % ((' ("%s")' % n['label']) if n.get('label') else ''))
@@ -151,6 +155,7 @@ def main():
     name = args[0]
     cover_options.ensure(name)   # covers made before a restyle or a color change are carried first, never left stale
     cfg = reel_config.load(name)
+    cfg['_motion'] = reel_config.motion_plan(cfg)
     prev = os.path.join(ROOT, 'qa', name, 'preview')
     stills = sorted(int(f[1:5]) for f in os.listdir(prev) if f.startswith('f') and f.endswith('.png')) if os.path.isdir(prev) else []
     if not stills:

@@ -1,3 +1,6 @@
+import {direct} from '../motionLab/direct';
+import {MotionBand} from '../motionLab/MotionBand';
+import {windowAt} from '../motionLab/Motion';
 import React, { useMemo } from 'react';
 import { AbsoluteFill, Audio, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ACCENT_RGB } from '../components/vc/style';
@@ -38,7 +41,11 @@ export const VerticalReel: React.FC<{ cfg: ReelConfig | null }> = ({ cfg }) => {
   const { fps } = useVideoConfig();
   const lines = useMemo(() => (cfg ? buildLines(cfg.words, cfg.captionStyle === 'punch' || cfg.captionStyle === 'word' ? cfg.captionStyle : 'lines') : []), [cfg]);
   useMemo(() => cfg && validateReel(cfg), [cfg]);
+  const plan = useMemo(() => cfg ? direct(cfg) : [], [cfg]);
   if (!cfg) return null;
+  const cue = plan.find(q => frame >= q.start && frame < q.end);
+  const floating = cue?.kind==='reply' && cfg.captionStyle==='word' && (cfg.look?.captions?.y ?? cfg.fullCaptionY ?? 1360)>=1330;
+  const dock = cue && !floating ? windowAt(frame,cue.start,cue.end,12) : 0;
 
   // the one motion curve (AvatarGlide's spring grammar), snapped home once settled
   const ease: Ease = (lf, d) => (lf <= 0 ? 0 : lf >= d + 2 ? 1 : spring({ frame: lf, fps, config: { damping: 200, stiffness: 120, mass: 0.9 }, durationInFrames: d }));
@@ -87,13 +94,16 @@ export const VerticalReel: React.FC<{ cfg: ReelConfig | null }> = ({ cfg }) => {
       return Math.max(amount, Math.min(ease(frame - e.in + 14, 12), 1 - ease(frame - e.out, 12)));
     }, 0) : 0;
   const proofView = { x: 155, y: 680, w: 770, h: 1110, r: 38, ax: 0.5, ay: 0.36 };
-  const hostView = card ? lerpView(st.view, CARD_HOST, ck) : lerpView(st.view, proofView, proofMove);
+  const bandView = { x: 0, y: 638, w: 1080, h: 1282, r: 0, ax: .5, ay: .50 };
+  const hostView = dock ? lerpView(st.view,bandView,dock) : card ? lerpView(st.view, CARD_HOST, ck) : lerpView(st.view, proofView, proofMove);
+  const captionY = capLook?.y ?? cfg.fullCaptionY;
+  const dockY = (base:number) => base + dock*Math.max(0,1510-base);
   const giant = fxs.some((e) => e.kind === 'giant-captions');
   const avoid = st.capRegion === 'full' ? graphicWords(cfg, frame) : [];   // words a graphic shows now: the captions never lift them too
   const trans = (cfg.effects ?? []).filter((e): e is Extract<typeof e, { kind: 'transition' }> => e.kind === 'transition');
   const cam = trans.map((t) => cameraMove(t, frame, cfg.faceX, cfg.faceY)).find((m) => m);
   const host = (b?: typeof back, l?: typeof lights) => (
-    <AvatarView src={cfg.srcHi ?? cfg.src} view={hostView} zoom={card ? st.zoom * (zm + (1 - zm) * ck) : st.zoom * zm} glass={Math.max(st.glass, ck)} faceX={cfg.faceX} faceY={cfg.faceY} sW={cfg.source.w} sH={cfg.source.h} dx={st.cardDx} dy={st.floatY} grade={cfg.grade} back={b} lights={l} />
+    <AvatarView src={cfg.srcHi ?? cfg.src} view={hostView} zoom={card ? st.zoom * (zm + (1 - zm) * ck) : (st.zoom * zm)*(1-dock)+dock} glass={Math.max(st.glass, ck)} faceX={cfg.faceX} faceY={cfg.faceY} sW={cfg.source.w} sH={cfg.source.h} dx={st.cardDx} dy={st.floatY} grade={cfg.grade} back={b} lights={l} />
   );
 
   return (
@@ -129,6 +139,7 @@ export const VerticalReel: React.FC<{ cfg: ReelConfig | null }> = ({ cfg }) => {
         </div>
       ) : null}
 
+      {cue && <MotionBand floating={floating} cue={cue} frame={frame} />}
       {bt && over ? <BackTextLayer text={bt.text} lf={frame - bt.in} len={bt.out - bt.in} w={1080} h={1920} look={cfg.look?.backText} paid={paid} y={bt.y} x={bt.x} /> : null}
 
       {trans.map((t) => <ShapeTransition key={t.at} fx={t} frame={frame} faceX={cfg.faceX} faceY={cfg.faceY} />)}
@@ -140,11 +151,11 @@ export const VerticalReel: React.FC<{ cfg: ReelConfig | null }> = ({ cfg }) => {
       {ins?.kind === 'clip' ? inBand(<ClipCard insert={ins} lf={frame - ins.in} len={ins.out - ins.in} />) : null}
 
       {giant || card || (bigNum && frame > bigNum.in && frame < bigNum.out - 1) ? null : st.capRegion === 'full' && styledMode ? (
-        <StyledCaptions mode={styledMode} line={shown[0]} now={now} fps={fps} opacity={st.capOpacity} look={capLook} serif={cfg.captionAccent} cy={capLook?.y ?? cfg.fullCaptionY ?? 1290} paid={paid} avoid={avoid} />
+        <StyledCaptions mode={styledMode} line={shown[0]} now={now} fps={fps} opacity={st.capOpacity} look={capLook} serif={cfg.captionAccent} cy={dockY(captionY ?? 1290)} paid={paid} avoid={avoid} />
       ) : st.capRegion === 'full' && dynamic ? (
-        <DynamicCaptions line={shown[0]} now={now} fps={fps} accent={cfg.captionAccent} opacity={st.capOpacity} plain={!!bt} money={capLook?.money} paid={paid} cy={capLook?.y ?? cfg.fullCaptionY} avoid={avoid} />
+        <DynamicCaptions line={shown[0]} now={now} fps={fps} accent={cfg.captionAccent} opacity={st.capOpacity} plain={!!bt} money={capLook?.money} paid={paid} cy={dock ? dockY(captionY ?? 1290) : captionY} avoid={avoid} />
       ) : st.capRegion === 'full' ? (
-        <CaptionLines lines={shown} x={CAP_FULL.x} w={CAP_FULL.w} cy={capLook?.y ?? cfg.fullCaptionY ?? CAP_FULL.cy} base={capLook?.size ?? (word ? 150 : punch ? 128 : CAP_FULL.size)} min={punch ? 76 : CAP_FULL.min} opacity={st.capOpacity} scrim={capLook?.plate ? capLook.plate === 'dark' : !punch} punch={punch} look={capLook} paid={paid} avoid={avoid} />
+        <CaptionLines lines={shown} x={CAP_FULL.x} w={CAP_FULL.w} cy={dockY(captionY ?? CAP_FULL.cy)} base={capLook?.size ?? (word ? 150 : punch ? 128 : CAP_FULL.size)} min={punch ? 76 : CAP_FULL.min} opacity={st.capOpacity} scrim={capLook?.plate ? capLook.plate === 'dark' : !punch} punch={punch} look={capLook} paid={paid} avoid={avoid} />
       ) : null}
 
       {st.swap ? (

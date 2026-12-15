@@ -406,6 +406,13 @@ def apply(name):
         say('captions: %s (picked), in your brand fonts and color' % cn.get(p['captionStyle']))
     else:
         say('captions: %s (as in the look)' % cn.get(p['captionStyle']))
+    if 'motionLab' in cfg:
+        # Cards are an editorial choice unless the member opted out of effects.
+        policy = dict(cfg['motionLab'])
+        policy['reply'] = 'pinned-line' in p['effects']
+        policy['off'] = not p['effects'] or p.get('placement') == 'paid'
+        s = L.set_key(s, 'motionLab', policy, 'automatic spoken cues')
+        open(path, 'w').write(s)
     lut = p.get('color') or 'natural'
     set_color(name, lut)
     say('color: %s' % lut)

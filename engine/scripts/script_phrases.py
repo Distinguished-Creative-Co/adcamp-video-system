@@ -19,7 +19,7 @@ MIN_PHRASE_S = 1.0
 
 # a comma-grouped number ("4,000") is one token; then a word; then a punctuation run. A word is any letter or digit
 # (so Héctor, niños and café stay whole) with apostrophes, straight or curly (it’s from a phone or a doc), and hyphens
-_TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)|[^\W_](?:[^\W_]|['\u2019\-])*|[,.?!]+")
+_TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|\d+\.\d+|[^\W_](?:[^\W_]|['\u2019\-])*|[,.?!]+")
 
 
 def _clean(text):

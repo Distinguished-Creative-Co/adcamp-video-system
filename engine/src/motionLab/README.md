@@ -1,6 +1,8 @@
 # Motion Lab
 
-Opt-in Remotion components for creative review on codex-preview. The standard render, Picker, audio and starter looks are unchanged. A composition author selects cues and supplies approved copy, practice colors and local public media. Automatic transcript selection is still pending.
+New organic full-frame looks with cards, list tracking or pinned lines can use automatic cues. make_style.py stores permission in motionLab. The start page honors captions only and gates typed replies on Pinned Line. Existing reels without the field stay unchanged. Paid placements are excluded. No additional runtime, remote service or audio layer is required.
+
+direct.ts reads English timed words, prioritizes visit sequences and explicit reply requests, then checks ratings, practice dates, named streets, patient stories and topics. It skips occupied intervals, repeats and crowded beats. This is a bounded pattern matcher. Review the speech, any qualifier and each placement. Images, quotations and page captures require separately approved material. Override with motionLab.skip (an array of cue kinds), or motionLab.off for the reel. Run node scripts/validate_reel.mjs NAME --motion after styling for the same JSON plan used by the renderer and storyboard.
 
 Use a 720 × 1280 composition at 30 fps, rendered at 1.5× for 1080 × 1920. Pass local frame numbers to the components. Sequence each visual at its spoken cue. Keep the speaker on one continuous timeline across graphic changes. Presenter is muted, so use the existing edited audio exactly once.
 

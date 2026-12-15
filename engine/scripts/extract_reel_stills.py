@@ -60,6 +60,9 @@ def main():
     name, target = sys.argv[1], sys.argv[2]
     cfg = reel_config.load(name)
     frames = key_frames(cfg)
+    for cue in reel_config.motion_plan(cfg):
+        frames.extend(min(beat['at'] + 22, cue['end'] - 13) for beat in cue['beats'])
+    frames = sorted(set(frames))
     preview = target == '--preview'
     d = os.path.join(ROOT, 'qa', name, 'preview' if preview else 'stills')
     shutil.rmtree(d, ignore_errors=True)

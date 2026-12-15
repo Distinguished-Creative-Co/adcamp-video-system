@@ -210,6 +210,7 @@ export type CaptionLook = {
 export type Look = { proofDock?: boolean; captions?: CaptionLook; backText?: { font?: DisplayFont; color?: string; outline?: number; over?: boolean } };   // backText.over: drawn in front of the host (a close shot hides words behind the head)
 
 export type ReelConfig = {
+  motionLab?: {cards:boolean; reply:boolean; off?:boolean; skip?:string[]};
   id: string;                        // == file stem == Composition id (kebab-case)
   src: string;                       // 'host/<name>-cut.mp4', under public/
   framing?: { tight: number };        // second framing: every other take (between picture joins) is drawn this much tighter, full-screen shots only, so joins read as a camera change

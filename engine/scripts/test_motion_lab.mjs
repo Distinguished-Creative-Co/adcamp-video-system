@@ -38,3 +38,44 @@ const host=m.Presenter({src:'sample.mp4',push:2,dock:1});
 assert.equal(host.props.style.height,740);
 assert.equal(host.props.children[0].props.style.transform,'scale(1.06)');
 console.log('Motion Lab timing, illustration, CTA and presenter checks passed');
+
+const planBuild = await build({
+  entryPoints:[fileURLToPath(new URL('../src/motionLab/direct.ts',import.meta.url))],
+  bundle:true, write:false, platform:'node', format:'esm'
+});
+const {direct}=await import('data:text/javascript;base64,'+Buffer.from(planBuild.outputFiles[0].text).toString('base64'));
+function fixture(sentence){
+  let sent=0;
+  const words=sentence.split(' ').map((t,i)=>{
+    const word={t,s:i*.45,e:i*.45+.38,sent};
+    if(t.endsWith('.')) sent++;
+    return word;
+  });
+  return {words,frames:Math.ceil(words.length*13.5)+90,scenes:[{from:0,mode:'full'}],swaps:[],fps:30,motionLab:{cards:true,reply:true}};
+}
+const visit=fixture('Here is the consultation. The assessment. Then X-rays if your doctor recommends them. Your adjustment.');
+const [guide]=direct(visit);
+assert.equal(guide.kind,'visit');
+assert.equal(guide.beats[2].detail,'if your doctor recommends them');
+assert.equal(guide.beats.length,4);
+for(const override of [{placement:'paid'},{motionLab:null},{motionLab:{off:true,cards:true}},{motionLab:{cards:true,skip:['visit']}},{scenes:[{from:0,mode:'window'}]},{effects:[{kind:'card',in:20,out:50}]},{backText:[{in:39,out:70}]}])
+  assert.deepEqual(direct({...visit,...override}),[]);
+assert.equal(direct(fixture('We have a 4.9 rating over sixty reviews.'))[0].beats[0].text,'4.9 rating');
+assert.equal(direct(fixture('We have been serving since 1998.'))[0].kind,'story');
+assert.deepEqual(direct(fixture('No exam or adjustment required.')),[]);
+assert.deepEqual(direct(fixture('This is simply an introduction to the team.')),[]);
+assert.deepEqual(direct(fixture('We have no reviews and no rating.')),[]);
+const reply=fixture('See the full guide on our page and then comment the word GUIDE.');
+assert.equal(direct(reply)[0].beats[0].text,'GUIDE');
+assert.deepEqual(direct({...reply,motionLab:{cards:true,reply:false}}),[]);
+console.log('Transcript selection, conditional steps, exclusions and reply checks passed');
+
+assert.deepEqual(direct(fixture('We don’t do an exam or an adjustment.')),[]);
+assert.equal(direct(fixture('If you would like our guide just comment GUIDE below.'))[0].beats[0].text,'GUIDE');
+assert.equal(direct(fixture('Have you ever had shoulder pain?'))[0].beats[0].text,'shoulder pain');
+const shifted=structuredClone(visit);
+shifted.words.forEach(w=>{w.s+=1;w.e+=1});
+shifted.frames+=30;
+assert.equal(direct(shifted)[0].start,guide.start+30);
+assert.deepEqual(direct(fixture('The exam is optional. An adjustment is optional.')),[]);
+console.log('Motion Lab retiming and conservative selection passed');

@@ -99,6 +99,14 @@ def stem(cfg):
     return b[:-len('-cut.mp4')] if b.endswith('-cut.mp4') else os.path.splitext(b)[0]
 
 
+def motion_plan(cfg):
+    """Use the renderer's actual plan for the storyboard and still selection."""
+    if not cfg.get('motionLab'):
+        return []
+    node = os.path.join(ROOT, 'scripts', 'validate_reel.mjs')
+    return json.loads(subprocess.check_output(['node', node, cfg['id'], '--motion'], cwd=ROOT, text=True))
+
+
 def ts_validate(name):
     """Run the engine's own validateReel on the config (single source of structural rules)."""
     node = os.path.join(ROOT, 'scripts', 'validate_reel.mjs')
