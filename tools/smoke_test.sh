@@ -15,7 +15,7 @@ export HOME="$RE/runtime/home"
 cd "$ENG"
 # Refuse to overwrite member work. Only the isolated install check owns these names.
 if [ ! -f "$RE/runtime/.sample-test" ]; then
-  for file in out/sample*.mp4 src/methodology/reels/sample*.config.ts styles/install-check* carousels/install-check script/sample.txt; do
+  for file in out/sample*.mp4 src/methodology/reels/sample*.config.ts styles/install-check* carousels/install-check out/carousels/install-check script/sample.txt; do
     [ ! -e "$file" ] || { echo "error: existing work uses the sample name"; exit 1; }
   done
   touch "$RE/runtime/.sample-test"
@@ -279,7 +279,7 @@ echo "  OK Lights Down"
 python3 - <<'PY'
 import os, re, shutil
 import glob
-for d in ['styles/install-check', 'styles/install-check-mix', 'carousels/install-check', 'qa/sample-big-energy/options-b01.json',
+for d in ['styles/install-check', 'styles/install-check-mix', 'carousels/install-check', 'out/carousels/install-check', 'qa/sample-big-energy/options-b01.json',
           'src/methodology/reels/sample-soft-story.config.ts'] + glob.glob('out/drafts/sample*'):
     if os.path.isdir(d):
         shutil.rmtree(d)

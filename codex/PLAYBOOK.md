@@ -123,6 +123,8 @@ UNVERIFIED: the folder's root instructions say "the skill's rules list the few f
 
 ## 6. Pages beside the chat
 
+Codex uses the local mode below. For a local storyboard use Save notes and Done. For a local carousel or style board take feedback in chat. Do not describe hosted comments, private account pages or plugin actions in local mode.
+
 Five things open as pages beside the chat, in the AdCamp look: the member's style board, the start page for each video, the Picker, the storyboard and a carousel's slides. Each generator writes the page twice into its folder: `pane.html` for the side page, plus `files-map.json` (every file the page shows, ready to hand to the publish call as its files), and a local version for a browser tab.
 
 Use the side page whenever this host can publish one. The exception: `~/AVS-Codex/runtime/.local-pages` exists (the member said "keep it on my Mac"). Then use the local pages, as each section says, and in every line you say, "in your browser" takes the place of "beside the chat". "Put it beside the chat again": `rm ~/AVS-Codex/runtime/.local-pages`.
@@ -588,15 +590,7 @@ The same slide design works inside a video as a `card` effect (7.7).
 
 ## 12. Coach Chris
 
-Coach Chris is an AI version of Chris Serra (the AdCamp product owner) that members ask when they get stuck installing AVS, making a video with it, or filming. It runs in the member's claude.ai account as a Project, answering from `coach/AVS-Guide.md`. It is not part of the engine. You only help set it up and keep it current. The rebuild owner decides whether Coach Chris stays a claude.ai Project or moves to another host. The setup steps below are the Codex version.
-
-**Setup steps** (about two minutes). When the member says "show me the Coach Chris setup steps", walk them through `~/AVS-Codex/coach/README.md` one step at a time. "Open my Coach Chris folder" opens `~/AVS-Codex/coach` (it holds `Coach-Chris-Instructions.txt`, `AVS-Guide.md` and `README.md`).
-1. At claude.ai, open Projects and create a new project called "Coach Chris".
-2. Open "Set project instructions" and paste in everything from `Coach-Chris-Instructions.txt`.
-3. Add `AVS-Guide.md` to the project's files.
-4. Ask it anything, like "my install stopped partway" or "which style should I use for an ad?"
-
-After an AVS update, the member replaces `AVS-Guide.md` in the project with the new one from the same folder.
+On an explicit Coach Chris request, read coach/Coach-Chris-Instructions.txt and coach/AVS-Guide.md before answering in chat. For setup, use coach/README.md. Use the current installation on every request. No uploads or extra account are needed.
 
 It answers from the AVS guide. It is set up to say so when the guide does not cover something, and to send the member to the AdCamp community for anything still stuck after two tries.
 
@@ -625,7 +619,7 @@ If the member asks what Coach Chris will say, know its rules so you do not contr
 "Uninstall AVS", in this order:
 1. Only for hosted pages with saved URLs. The pages beside the chat stay in their account (they hold frames of their videos), and their links live in the folder that is about to go. Read every `url.txt` under `~/AVS-Codex/engine/qa` and `~/AVS-Codex/engine/carousels` first. Any found: ask once, "Your pages beside the chat stay in your Codex account. Delete them too?" Yes: delete each page by its URL (the host asks them to confirm each one).
 2. Say what goes: "This deletes the AVS folder, including your inbox footage and scripts, your saved looks, and any music you added. Your finished videos, caption drafts, carousel slides and carousel captions are copied to an AVS-videos folder on your Desktop first. Want to keep your music or footage? I can copy them out first."
-3. Ask them to type REMOVE, then run `~/AVS-Codex/tools/uninstall.sh --yes`. Installed from the Plugins panel: tell them to remove AdCamp Video System in Plugins too (Plugins, Manage plugins). Otherwise the host will offer to set it up again.
+3. Ask them to type REMOVE, then run `~/AVS-Codex/tools/uninstall.sh --yes`. Otherwise the host will offer to set it up again.
 
 Only uninstall when the member asks. Never do it to fix a failure.
 
