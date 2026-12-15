@@ -46,7 +46,7 @@ if __name__=="__main__":
         page=json.loads(Path("qa/start/page.json").read_text())
         body=urlopen(root).read().decode()
         assert page["built"] in body and "Codex" in body
-        doc=dict(page,captionStyle="pill",effects=["counter","keycaps"],placement="organic",
+        doc=dict(page,captionStyle="pill",effects=["intertitle","list-tracker"],placement="organic",
                  music="none",script='We said "yes".')
         try:
             send(root,"/api/start",dict(doc,built="2000-01-01"))

@@ -79,7 +79,15 @@ export const VerticalReel: React.FC<{ cfg: ReelConfig | null }> = ({ cfg }) => {
   // a full-frame card: the slide fills the frame and the host glides into a corner window, then back
   const card = st.capRegion === 'full' ? (cfg.effects ?? []).find((e): e is Extract<typeof e, { kind: 'card' }> => e.kind === 'card' && frame >= e.in && frame < e.out) : undefined;
   const ck = card ? Math.min(ease(frame - card.in, 10), 1 - ease(frame - (card.out - 10), 10)) : 0;
-  const hostView = card ? lerpView(st.view, CARD_HOST, ck) : st.view;
+  // Let the speaker settle below the proof before the screenshot appears.
+  // Use the existing paid-placement layout for ads.
+  const proofMove = (cfg.look?.proofDock || cfg.meta.look === 'walkthrough') && !paid && st.capRegion === 'full'
+    ? (cfg.effects ?? []).reduce((amount, e) => {
+      if (e.kind !== 'page-scroll' && e.kind !== 'live-markup' && e.kind !== 'highlighter') return amount;
+      return Math.max(amount, Math.min(ease(frame - e.in + 14, 12), 1 - ease(frame - e.out, 12)));
+    }, 0) : 0;
+  const proofView = { x: 155, y: 680, w: 770, h: 1110, r: 38, ax: 0.5, ay: 0.36 };
+  const hostView = card ? lerpView(st.view, CARD_HOST, ck) : lerpView(st.view, proofView, proofMove);
   const giant = fxs.some((e) => e.kind === 'giant-captions');
   const avoid = st.capRegion === 'full' ? graphicWords(cfg, frame) : [];   // words a graphic shows now: the captions never lift them too
   const trans = (cfg.effects ?? []).filter((e): e is Extract<typeof e, { kind: 'transition' }> => e.kind === 'transition');

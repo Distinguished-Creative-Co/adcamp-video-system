@@ -1,0 +1,39 @@
+{
+ "name": "Walkthrough",
+ "slug": "walkthrough",
+ "builtin": true,
+ "starter": false,
+ "order": 5,
+ "feel": "Show the page, then follow each step with a moving marker.",
+ "base": "hype",
+ "captionStyle": "lines",
+ "look": {
+  "proofDock": true,
+  "captions": {
+   "plate": "dark",
+   "shadow": "none",
+   "motion": "pop"
+  }
+ },
+ "grade": {
+  "exposure": 1.02,
+  "contrast": 1.04,
+  "saturation": 1.0
+ },
+ "framing": {
+  "tight": 1.12
+ },
+ "zooms": "none",
+ "transitions": {},
+ "transitions_allowed": [],
+ "effects_allowed": [
+  "list-tracker",
+  "intertitle",
+  "pinned-line",
+  "page-scroll",
+  "live-markup",
+  "highlighter"
+ ],
+ "hook_title": true,
+ "slowPush": false
+}

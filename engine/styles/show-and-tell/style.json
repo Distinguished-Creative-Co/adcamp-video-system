@@ -32,7 +32,6 @@
  ],
  "effects_allowed": [
   "list-tracker",
-  "counter",
   "pinned-line",
   "pie",
   "receipt",

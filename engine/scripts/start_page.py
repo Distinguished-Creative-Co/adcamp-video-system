@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The start page: every video begins here, beside the chat, before anything is cut. The member picks a caption style
-(8, each playing), 2 to 4 effects (20, each playing, in three groups by what they need), pastes a script or lets Codex
+(8, each playing), 2 to 4 effects (18, each playing, in three groups by what they need), pastes a script or lets Codex
 write it from what they said, and sets Slow Zoom on or off, regular post or paid ad and a music vibe. Prefilled from last time, so a
 video like the last one is one press of Start.
 
@@ -45,14 +45,14 @@ LAST = os.path.join(ROOT, 'styles', 'start-last.json')
 PICKED = os.path.join(OUT, 'picked.json')
 MAX_FX = 4
 # the effects in three groups by what the member has to bring, the same on the start page and in the Picker (heading,
-# the short line under it, the keys). Word Stamp and Cover Story were retired from the pages in 2.1.0: older videos keep
+# the short line under it, the keys). Word Stamp, Cover Story, Big Number and Keycaps are retired from new picks: older videos keep
 # them, nobody is offered them.
 GROUPS = [
     ('Works on any video', '', ['snap-zoom', 'giant-captions', 'glass-word', 'lights-down', 'pinned-line', 'intertitle']),
     ('Fits when the words are there', "Codex adds these only where your video has a list, a number, a quote or a no.",
-     ['giant-number', 'list-tracker', 'receipt', 'note-wall', 'counter', 'pie', 'quote-card', 'icon-strike']),
+     ['giant-number', 'list-tracker', 'receipt', 'note-wall', 'pie', 'quote-card', 'icon-strike']),
     ('Needs something from you', 'Each needs one thing from you: a screenshot, a comment keyword, or something in the shot to point at.',
-     ['page-scroll', 'live-markup', 'highlighter', 'keycaps', 'comment-box', 'arrow-note']),
+     ['page-scroll', 'live-markup', 'highlighter', 'comment-box', 'arrow-note']),
 ]
 ORGANIC_ONLY = {'comment-box'}   # a paid ad sends people to the link, not the comments
 NEEDS_SHOT = ('page-scroll', 'live-markup', 'highlighter')   # these need a real screenshot from them (public/proof/)

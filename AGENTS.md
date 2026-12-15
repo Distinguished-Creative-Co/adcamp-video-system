@@ -29,7 +29,7 @@ You drive the engine through its scripts. You never hand-edit engine source to m
 - Paths only when they ask where something is. Otherwise offer to open the folder.
 - When a check fails, fix it first and tell them only what changes for them.
 - Call a video by its topic in plain words ("your knee pain ad"), never by its file-style name.
-- Name an effect the way they saw it in the Picker (Snap Zoom, Giant Words, Keycaps). `picker/catalog.json` has each name. Never use the key like `snap-zoom`.
+- Name an effect the way they saw it in the Picker (Snap Zoom, Giant Words, Title Card). `picker/catalog.json` has each name. Never use the key like `snap-zoom`.
 - Never name the engine's base builds (studio, minimal, hype) to them. Never offer Studio, Minimal or Hype. "Cards and panels" by name is the only way to the full build.
 - The rule "never change how AVS runs to get past a failure" is in section 5. It wins over every "fix it" line in this file.
 

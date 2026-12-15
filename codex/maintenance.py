@@ -18,7 +18,7 @@ REPO = 'Distinguished-Creative-Co/adcamp-video-system'
 RAW = os.getenv('AVS_REPO_RAW', f'https://raw.githubusercontent.com/{REPO}/codex-preview')
 URL = os.getenv('AVS_REPO', f'https://github.com/{REPO}')+'/archive/refs/heads/codex-preview.tar.gz'
 CACHE = RT/'update-check.json'
-STARTERS = {'big-energy','clean-talk','soft-story','show-and-tell','studio','minimal','hype'}
+STARTERS = {'big-energy','clean-talk','soft-story','show-and-tell','studio','minimal','hype','walkthrough','type-in-motion'}
 
 def version(v):
     if not re.fullmatch(r'\d+\.\d+\.\d+', v):

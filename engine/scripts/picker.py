@@ -13,7 +13,7 @@ doc "current") in the same shape as styles/picks.json below; write it there befo
 
 Prints one line per event, for Codex to read:
     PICKER READY http://127.0.0.1:8771/
-    PICKS SAVED styles/picks.json mode=mix captions=pill effects=keycaps,counter transitions=flash parts=off fonts=pair-3
+    PICKS SAVED styles/picks.json mode=mix captions=pill effects=intertitle,list-tracker transitions=flash parts=off fonts=pair-3
     PICKER CLOSED
 --until-saved stops it right after a save (and after 30 minutes without a visit either way). It answers only
 on 127.0.0.1, only to requests addressed to this computer, and serves only the picker's own files.

@@ -14,6 +14,6 @@ Uses your brand fonts and color, so it already looks like yours. Make it yours: 
 - Steady: no zooms, a zoom move at the first cut, every other take a little tighter.
 
 ## Extras it reaches for
-- Every number and list you say gets shown: Big Number, Pie, List Tracker, Receipt, a content card.
+- Every number and list you say gets shown: Pie, List Tracker, Receipt, a content card.
 - Screenshots you send: Page Scroll, Live Markup, Highlighter. Your keyword: Pinned Line, Comment Box at the end.
 - In a paid ad, a pinned "Click Learn More" takes the place of the keyword and the comment box.

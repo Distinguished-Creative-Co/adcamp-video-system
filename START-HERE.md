@@ -6,7 +6,7 @@ and Meta ads. A script helps AVS cut cleaner, but it's optional.
 - **Your look, set once:** every video comes out in it. Start from one of four looks (Clean Talk, Big Energy, Soft
   Story, Show and Tell), all full frame in your own fonts and brand color, and tweak it in plain words.
 - **Your own styles:** send links to reels you love and AVS rebuilds that look on your videos. Or open the
-  Picker and choose by watching: 8 caption styles, 20 effects, 6 transitions and 4 font pairs, each playing on a
+  Picker and choose by watching: 8 caption styles, 18 effects, 6 transitions and 4 font pairs, each playing on a
   sample video.
 - **Music by vibe (optional):** say "calm and warm" or "upbeat" and pick from a few free tracks listed on Openverse
   as CC0, CC BY or public domain, licenses that allow business use, ads included. The license details come from

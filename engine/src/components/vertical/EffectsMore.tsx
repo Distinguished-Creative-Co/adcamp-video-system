@@ -56,6 +56,16 @@ export const ListTracker: React.FC<{ fx: Extract<Effect, { kind: 'list-tracker' 
   const shown = cur && hyphen ? cur.t.split(/(\s+)/).map((w) => (w.length > 8 ? w.split('').join('\u00AD') : w)).join('') : cur?.t;
   return (
     <Plate lf={lf} len={len} h={200}>
+      <div style={{ position: 'absolute', left: 36, right: 36, bottom: 22, height: 4, background: '#ffffff36', borderRadius: 2 }}>
+        <div style={{ height: '100%', background: ACCENT_ON_FOOTAGE, transformOrigin: 'left',
+          transform: `scaleX(${Math.max(0, n - 2 + p) / (fx.items.length - 1)})` }} />
+        {fx.items.map((item, i) => <div key={item.at} style={{ position: 'absolute', top: -4,
+          left: `${100 * i / (fx.items.length - 1)}%`, width: 12, height: 12, marginLeft: -6,
+          borderRadius: '50%', background: i < n ? ACCENT_ON_FOOTAGE : '#92959e' }} />)}
+        <div style={{ position: 'absolute', top: -9, width: 22, height: 22, marginLeft: -11,
+          left: `${100 * Math.max(0, n - 2 + p) / (fx.items.length - 1)}%`, borderRadius: '50%',
+          background: ACCENT_ON_FOOTAGE, boxShadow: '0 0 0 5px #ffffff42', opacity: n ? 1 : 0 }} />
+      </div>
       <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 26, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.62)' }}>{fx.title}</div>
       <div style={{ display: 'flex', alignItems: two ? 'center' : 'baseline', gap: 22, marginTop: 14, overflow: 'hidden', height: 90 }}>
         <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 58, color: ACCENT_ON_FOOTAGE, minWidth: 150 }}>{pad2(n)}<span style={{ opacity: 0.5, fontSize: 34 }}>/{pad2(fx.items.length)}</span></span>

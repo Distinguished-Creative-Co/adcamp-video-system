@@ -82,7 +82,7 @@
   {
    "key": "lights-down",
    "name": "Lights Down",
-   "line": "The room behind you goes dim for one line, and you stay in the light.",
+   "line": "A soft pool of light around you as the room fades back.",
    "preview": "previews/effects/lights-down.mp4",
    "poster": "previews/effects/lights-down.jpg"
   },
@@ -96,7 +96,7 @@
   {
    "key": "intertitle",
    "name": "Title Card",
-   "line": "A short title card with a few of your words.",
+   "line": "A short headline with a sliding highlight under the last word.",
    "preview": "previews/effects/intertitle.mp4",
    "poster": "previews/effects/intertitle.jpg"
   },
@@ -110,7 +110,7 @@
   {
    "key": "list-tracker",
    "name": "List Tracker",
-   "line": "A header that counts through your list and stays up.",
+   "line": "A dot moves along the line as you name each step.",
    "preview": "previews/effects/list-tracker.mp4",
    "poster": "previews/effects/list-tracker.jpg"
   },
@@ -127,13 +127,6 @@
    "line": "Paper notes with your words stick up around you.",
    "preview": "previews/effects/note-wall.mp4",
    "poster": "previews/effects/note-wall.jpg"
-  },
-  {
-   "key": "counter",
-   "name": "Big Number",
-   "line": "One big number you said, with a label.",
-   "preview": "previews/effects/counter.mp4",
-   "poster": "previews/effects/counter.jpg"
   },
   {
    "key": "pie",
@@ -176,13 +169,6 @@
    "line": "A highlighter sweeps a line on your screenshot, then zooms in. Needs a screenshot from you.",
    "preview": "previews/effects/highlighter.mp4",
    "poster": "previews/effects/highlighter.jpg"
-  },
-  {
-   "key": "keycaps",
-   "name": "Keycaps",
-   "line": "Keys typing out your keyword, like SITE.",
-   "preview": "previews/effects/keycaps.mp4",
-   "poster": "previews/effects/keycaps.jpg"
   },
   {
    "key": "comment-box",
@@ -271,6 +257,20 @@
    "line": "Clear captions on a dark strip plus graphics for your numbers, lists and screenshots. For teaching and ads.",
    "preview": "previews/styles/show-and-tell.mp4",
    "poster": "previews/styles/show-and-tell.jpg"
+  },
+  {
+   "key": "walkthrough",
+   "name": "Walkthrough",
+   "line": "Show the page, then follow each step with a moving marker.",
+   "preview": "previews/styles/walkthrough.mp4",
+   "poster": "previews/styles/walkthrough.jpg"
+  },
+  {
+   "key": "type-in-motion",
+   "name": "Type in Motion",
+   "line": "Oversized words and a gentle push on longer points.",
+   "preview": "previews/styles/type-in-motion.mp4",
+   "poster": "previews/styles/type-in-motion.jpg"
   }
  ],
  "fonts": [

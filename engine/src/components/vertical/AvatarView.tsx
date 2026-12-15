@@ -22,8 +22,9 @@ export const AvatarView: React.FC<{
   const gr = useGrade(grade);
   const on = glass > 0.02;
   // the room goes down: darker, a touch softer and less colorful, never to black (the cutout's edge would show)
-  const dim = lights ? lights.depth * lights.k : 0;
-  const footFilter = dim > 0 ? [gr.filter, `brightness(${(1 - dim).toFixed(4)}) saturate(${(1 - 0.5 * dim).toFixed(4)}) blur(${(5 * dim).toFixed(2)}px)`].filter(Boolean).join(' ') : gr.filter;
+  const level = lights?.k ?? 0;
+  const dim = lights ? lights.depth * level * level * (3 - 2 * level) : 0;
+  const footFilter = dim > 0 ? [gr.filter, `brightness(${(1 - .52 * dim).toFixed(4)}) saturate(${(1 - 0.26 * dim).toFixed(4)}) blur(${(3 * dim).toFixed(2)}px)`].filter(Boolean).join(' ') : gr.filter;
   return (
     <div
       style={{
@@ -45,6 +46,10 @@ export const AvatarView: React.FC<{
             </div>
           </Sequence>
         </>
+      ) : null}
+      {dim > 0 ? (
+        <div style={{ position: 'absolute', inset: 0, opacity: dim,
+          background: `radial-gradient(ellipse 60% 54% at ${p.left + faceX * p.width / sW}px ${p.top + faceY * p.height / sH}px, rgba(255,222,181,.15), rgba(10,16,32,.12) 48%, rgba(5,9,21,.84) 100%)` }} />
       ) : null}
       {lights ? (
         <Sequence from={lights.from} durationInFrames={lights.len} layout="none">

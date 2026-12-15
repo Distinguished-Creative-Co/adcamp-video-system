@@ -2,7 +2,7 @@ import React from 'react';
 import { Img, staticFile } from 'remotion';
 import { Ban, Calendar, Clock, DollarSign, Globe, MapPin, Megaphone, MessageCircle, Phone, Search, Star, ThumbsDown } from 'lucide-react';
 import { CREME_DARK, GOLD, glow, ACCENT_ON_FOOTAGE, moneyColor } from '../vc/style';
-import { SANS, accentFace } from '../vc/fonts';
+import { SANS, accentFace, sansEms } from '../vc/fonts';
 import { clipBox, drift, easeInOutCubic, easeOutCubic, markReach, pushCam, pushMaxFor, pushWindow, scrollStop, type Rect } from '../../methodology/layout';
 import { AD_GIANT_CAPS, giantNumberLayout } from '../../methodology/adsafe';
 import type { CaptionLook, Effect, Word } from '../../methodology/ReelConfig';
@@ -267,14 +267,29 @@ const Receipt: React.FC<{ fx: Extract<Effect, { kind: 'receipt' }>; lf: number; 
 };
 
 const Intertitle: React.FC<{ fx: Extract<Effect, { kind: 'intertitle' }>; lf: number; len: number }> = ({ fx, lf, len }) => {
-  const face = accentFace();
+  const words = fx.text.trim().split(/\s+/);
+  const last = words.pop() || '';
+  const lines = words.join(' ');
+  const size = Math.min(94, 603 / Math.max(sansEms(last), 1));
+  const topSize = Math.min(51, 610 / Math.max(sansEms(lines), 1));
+  const reveal = easeOutCubic(clamp01(lf / 9));
+  const sweep = easeOutCubic(clamp01((lf - 5) / 11));
+  const fade = clamp01((len - lf) / 7);
   return (
-    <Card lf={lf} len={len} h={360} pad={40}>
-      <div style={{ height: '100%', border: `3px solid ${ACCENT_ON_FOOTAGE}`, borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 30px' }}>
-        <div style={{ fontFamily: face.family, fontStyle: 'italic', fontWeight: face.weight, fontSize: Math.min(86, 1500 / Math.max(fx.text.length, 12)),
-          color: CREME_DARK.ink, textAlign: 'center', lineHeight: 1.12 }}>{fx.text}</div>
+    <div style={{ position: 'absolute', top: BAND.y + 32, left: BAND.x, width: BAND.w,
+      display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#fff',
+      opacity: reveal * fade, transform: `translateY(${(1 - reveal) * 25}px)`, fontFamily: SANS }}>
+      <div style={{ background: 'linear-gradient(115deg,#101729f5,#121621df)', padding: '24px 42px 35px',
+        borderRadius: 24, textAlign: 'center', boxShadow: '0 16px 40px #0005', lineHeight: 1.07 }}>
+        {lines && <div style={{ fontSize: topSize, fontWeight: 600, marginBottom: 6 }}>{lines}</div>}
+        <div style={{ position: 'relative', display: 'inline-block', fontWeight: 900, fontSize: size,
+          transform: `translateY(${(1 - reveal) * 14}px)` }}>
+          {last}
+          <div style={{ position: 'absolute', height: 8, left: 0, bottom: -11, width: '100%',
+            transformOrigin: 'left', transform: `scaleX(${sweep}) rotate(-1deg)`, borderRadius: 5, background: ACCENT_ON_FOOTAGE }} />
+        </div>
       </div>
-    </Card>
+    </div>
   );
 };
 

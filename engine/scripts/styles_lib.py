@@ -38,7 +38,7 @@ TRANSITIONS = ('flash', 'whip', 'zoom', 'spin', 'iris', 'bars')
 CAPTION_STYLES = ('lines', 'punch', 'dynamic', 'word', 'bigword', 'pill', 'editorial', 'steps')
 FPS = 30
 BACK_LEAD = 4   # words behind the host start this many frames before their word, so they have landed as it is said
-RETIRED_EFFECTS = {'word-stamp': 'Word Stamp', 'cover-story': 'Cover Story'}   # off the pages since 2.1.0, still drawn in older videos
+RETIRED_EFFECTS = {'word-stamp': 'Word Stamp', 'cover-story': 'Cover Story', 'counter': 'Big Number', 'keycaps': 'Keycaps'}   # off the pages since 2.1.0, still drawn in older videos
 
 
 def without_retired(picks):

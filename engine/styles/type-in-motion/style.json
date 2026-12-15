@@ -1,0 +1,34 @@
+{
+ "name": "Type in Motion",
+ "slug": "type-in-motion",
+ "builtin": true,
+ "starter": false,
+ "order": 6,
+ "feel": "Oversized words and a gentle push on longer points.",
+ "base": "hype",
+ "captionStyle": "bigword",
+ "look": {
+  "backText": {
+   "over": true
+  }
+ },
+ "grade": {
+  "exposure": 1.02,
+  "contrast": 1.05,
+  "saturation": 1.0
+ },
+ "framing": {
+  "tight": 1.15
+ },
+ "zooms": "none",
+ "transitions": {},
+ "transitions_allowed": [],
+ "effects_allowed": [
+  "intertitle",
+  "lights-down",
+  "pinned-line",
+  "giant-captions"
+ ],
+ "hook_title": true,
+ "slowPush": true
+}

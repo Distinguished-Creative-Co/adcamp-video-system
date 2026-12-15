@@ -221,6 +221,45 @@ def candidates_for(unit, T, words):
 
 
 # ── boundaries in silence ──────────────────────────────────────────────────────────────
+def restart_pause(src, words, index, last, previous=-1):
+    """Recover a precisely aligned repeat only if the audio confirms a quiet pause."""
+    if index < 2 or last <= index:
+        return None
+    # Two or more matching tokens must have been discarded immediately before
+    # this selected sentence. Never split a repeated phrase within a kept take.
+    prefix = [norm(w['word']) for w in words[index:min(last+1, index+2)]]
+    if not all(prefix) or not any(
+        [norm(w['word']) for w in words[j:j+2]] == prefix
+        for j in range(max(previous+1, index-12), index-1)
+    ):
+        return None
+    left = max(w['end'] for w in words[:index])
+    right = min(w['start'] for w in words[index:])
+    if not 0.20 <= right - left < MIN_JOIN + 0.12:
+        return None
+    # Probe a 160 ms window. Keep 20 ms clear of both word estimates
+    # and 60 ms clear at the chosen cut. Reject incomplete or loud samples.
+    import array
+    middle = (round(left * 1000) + round(right * 1000) + 1) // 2 / 1000
+    start = round(middle - 0.080, 3)
+    data = subprocess.check_output([
+        'ffmpeg', '-nostdin', '-v', 'error', '-ss', str(start), '-i', src,
+        '-t', '0.160', '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'])
+    if len(data) != 5120:
+        return None
+    samples = array.array('h', data)
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    # 10 ms blocks, mean square relative to full scale. A quiet midpoint
+    # alone is insufficient if consonants extend through the rest of the gap.
+    power = [sum(x*x for x in samples[j:j+160]) / (160 * 32768**2)
+             for j in range(0, len(samples), 160)]
+    if (max(power) > 10**(-34/10) or sum(power)/16 > 1e-4
+            or max(power[7:9]) > 10**(-46/10)):
+        return None
+    return start, round(start + 0.160, 3)
+
+
 def silence_before(S, prev_end, first_start):
     c = [(s, e) for s, e in S if e - s >= MIN_JOIN and e > prev_end - 0.15 and s < first_start + 0.08]
     if not c:
@@ -578,6 +617,14 @@ def main():
         else:
             prev_end = words[g['i0'] - 1]['end'] if g['i0'] > 0 else 0.0
             cs = silence_before(S, prev_end, first['start'])
+            if cs is None and a.word_gaps:
+                prev = max((h['i1'] for h in groups if h['i1'] < g['i0']), default=-1)
+                pause = restart_pause(a.src, words, g['i0'], g['i1'], prev)
+                if pause:
+                    S.append(pause)
+                    S.sort()
+                    cs = round(sum(pause) / 2, 3)
+                    print('Verified repeated opening in quiet audio at %.3fs' % cs)
             if cs is None and g['i0'] == 0:
                 cs = 0.0   # the source's own first frame: not a cut, the HARD RULE exempts it (room sound before the first word)
         if g['i1'] == len(words) - 1:

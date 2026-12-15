@@ -207,7 +207,7 @@ export type CaptionLook = {
   motion?: 'pop' | 'rise' | 'cut';     // how each word arrives: spring pop (default), slide up, or hard cut
   money?: string;                      // a dollar amount in the captions ($200, $1,200) is drawn in this color. Off unless a look sets it
 };
-export type Look = { captions?: CaptionLook; backText?: { font?: DisplayFont; color?: string; outline?: number; over?: boolean } };   // backText.over: drawn in front of the host (a close shot hides words behind the head)
+export type Look = { proofDock?: boolean; captions?: CaptionLook; backText?: { font?: DisplayFont; color?: string; outline?: number; over?: boolean } };   // backText.over: drawn in front of the host (a close shot hides words behind the head)
 
 export type ReelConfig = {
   id: string;                        // == file stem == Composition id (kebab-case)

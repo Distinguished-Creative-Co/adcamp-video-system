@@ -14,6 +14,8 @@ Source `runtime/env.sh` and run the following from the engine directory. The sam
 python3 scripts/test_audio_tracks.py
 python3 scripts/test_cutter.py
 python3 ../codex/test_cut.py
+python3 ../codex/test_restart_pause.py
+python3 ../codex/test_looks.py
 bash ../tools/smoke_test.sh
 python3 ../codex/test_plan.py
 python3 ../codex/readback.py sample

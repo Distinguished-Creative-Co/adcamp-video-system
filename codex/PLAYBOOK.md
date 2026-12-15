@@ -215,6 +215,7 @@ scripts/make_reel.sh "<video>" <name> --face X,Y [--paid] [--unmirror] --preview
   - The restyle also puts on what they picked on the start page (it runs `start_page.py apply <name>`): the caption style (in their brand fonts and color), the color look, and a `PLACE` line with the effects they picked, for 7.7.
   - Cards and panels (no restyle): run `python3 scripts/start_page.py apply <name>` yourself.
 - **MISSING sentences** mean they said it differently. Rewrite `script/<name>.txt` to match what they actually said (from the transcript in the takes report: last clean take of each line), keeping their meaning and fixing obvious spelling. Run again.
+- In precise mode a discarded false start immediately before a matching opening can now use a measured quiet window. Listen to the complete restart and confirm the opening consonant survived. The normal silence and forbidden-span checks still apply.
 - **"no silence" errors** (street noise, camera audio): run again with `--outdoor`.
 - A mistake inside a kept take ("at 0:24 I fumbled") or a different take: 7.6.
 
@@ -244,9 +245,9 @@ Engine troubleshooting, in one place:
 
 ### 7.7 Fill the config and preview
 
-Open `src/methodology/reels/<name>.config.ts` and fill every TODO. Their look's own file, `styles/<slug>/style.json` (and `style.md` in plain words), says what it reaches for. The effects are the ones they picked on the start page (the `PLACE` line). Put each one where their words fit it, once or a few times (one that comes back three or four times reads as a motif), and none they did not pick. Their look's `effect_parts` (set in the Picker) still say where each may go when it lists that effect. One nothing fits: leave it out and say the effect-left-out line. An effect they ask for by name later goes in, except a retired one (Word Stamp, Cover Story): that gets the retired line.
+Open `src/methodology/reels/<name>.config.ts` and fill every TODO. Their look's own file, `styles/<slug>/style.json` (and `style.md` in plain words), says what it reaches for. The effects are the ones they picked on the start page (the `PLACE` line). Put each one where their words fit it, once or a few times (one that comes back three or four times reads as a motif), and none they did not pick. Their look's `effect_parts` (set in the Picker) still say where each may go when it lists that effect. One nothing fits: leave it out and say the effect-left-out line. An effect they ask for by name later goes in, except a retired one (Word Stamp, Cover Story, Big Number, Keycaps): that gets the retired line.
 
-Cards for a list or the offer are part of the edit, not one of the 20 effects, so they can still go in. The exception: when they picked no effects at all (`PLACE none: captions only`), the video is captions only, no cards, unless they ask for one. Transitions only from the look's `transitions_allowed`. No start page (an older chat): the look's `effects_allowed` and `effect_parts`.
+Cards for a list or the offer are part of the edit, not one of the 18 effects, so they can still go in. The exception: when they picked no effects at all (`PLACE none: captions only`), the video is captions only, no cards, unless they ask for one. Transitions only from the look's `transitions_allowed`. No start page (an older chat): the look's `effects_allowed` and `effect_parts`.
 
 **Cover.** Three to choose from on the storyboard. Fill the config's cover first (cover A: a frame with eyes open, a 2 to 4 word title taken from what they said). Then write the other two as an options file and run `python3 scripts/cover_options.py <name> --options <file>`:
 
@@ -286,10 +287,8 @@ Cards for a list or the offer are part of the edit, not one of the 20 effects, s
 - `giant-captions`: the words huge, one at a time.
 - `icon-strike`: an icon struck through (megaphone, phone, calendar, clock, dollar, globe, pin, message, search, star, thumbsdown, ban).
 - `page-scroll` and `live-markup`: a REAL screenshot they supplied under `public/proof/`, with a true source line, cropped to the part that matters. Both zoom in on their part so it reads on a phone. live-markup zooms on its `mark` once it is drawn. page-scroll zooms on an optional `focus` `{"x", "y", "w", "h"}` in the screenshot's pixels, the part of the page the words point at (a review, a price, a button), read off the screenshot the way a mark is. A focus takes whole lines, from the left edge of the text to the end of its longest line, never part of a sentence, because whatever lies outside it is cut at the card's edge when the zoom lands. With a focus the page scrolls to that part and zooms in. Without one the whole page scrolls by. The zoom stops where the marked part fills the card, or sooner on a small screenshot, so mark a short phrase, a button or a single review, not a whole line or paragraph. A phone screenshot zooms furthest. Give each of the three about 2 seconds (60 frames): a shorter one shows the mark or the scroll without zooming in. An optional `markAt` counts frames from the effect's own start (default 14), never a frame of the whole video. `"push": false` on any of the three keeps that one from zooming in (they say "don't zoom in on that").
-- `keycaps`: 2 to 8 keys.
 - `receipt`: 1 to 5 short lines, each on its word.
 - `intertitle`: one line.
-- `counter`: one number they SAID, pops whole.
 - `pie`: a share they SAID.
 - `list-tracker`: `title` and 2 to 6 `items`, each `{"t", "at"}`. "01/04" steps on each item's word and stays up. Keep items short, a few words each: a long one shrinks and wraps to fit.
 - `snap-zoom`: `at` the frame of the word that lands hardest, `scale` 1.05 to 1.3. A creep in, then a snap.
@@ -306,7 +305,7 @@ Cards for a list or the offer are part of the edit, not one of the 20 effects, s
 
 Example: `"effects": [{"kind": "snap-zoom", "in": 118, "out": 160, "at": 131, "scale": 1.15}, {"kind": "lights-down", "in": 794, "out": 880}]`
 
-Retired from the pages: `word-stamp` and `cover-story` still draw in older videos that have them, until a restyle takes them out. Never place one in a new video.
+Retired from the pages are `word-stamp`, `cover-story`, `counter` and `keycaps` still draw in older videos that have them, until a restyle takes them out. Never place one in a new video.
 
 **Transitions.** `{"kind": "transition", "at": <a picture join frame>, "style": "whip"}` (or zoom, spin, flash, iris, bars), only on joins listed in `public/host/<name>-cut.json` (`videoJoins` x 30). Their look already placed its own.
 
@@ -466,6 +465,8 @@ When a step fails and you are tempted to fix it by changing AVS, stop: section 5
 
 ### 9.1 The four starter looks and the bases
 
+Two additional choices appear in the Picker. Keep the four starter looks on the setup board. Walkthrough uses List Tracker with a moving marker. When the member selects Page Scroll, Live Markup or Highlighter, use the supplied capture and check the face stays clear as the page arrives and leaves. Keep the source line visible. Type in Motion uses Big Word with Slow Zoom initially on. Honor the saved switch. Use the selected effects only. Give Title Card a short spoken phrase with a strong last word. Place Lights Down on a personal moment.
+
 Four starter looks come with AVS. All four are full frame with the member in the middle, in their own fonts and brand color.
 - **Clean Talk:** one word at a time, low and clean, a hook title over the head at the start. The everyday look.
 - **Big Energy:** bold one or two word captions, zoom punches, big words behind them. Fast and loud.
@@ -509,9 +510,9 @@ Then read `styles/picks.json`. Fonts picked (`fonts` not null): `--from-picks` b
 
 In a reel in that style, the start page's picks decide which effects go in (7.7), and the style's `effect_parts` say where each may go (hook is the first beat, end is the last, middle is the rest), only where the line fits. Transitions only from `transitions_allowed`. A picked effect that fits nowhere is skipped: say why in one line.
 
-**Picker trouble.** The page saved nothing and they tell you their picks in chat ("Pill captions, keycaps and flash"): write them to `styles/picks.json` yourself in the same shape (`{"mode": "mix", "captionStyle": "pill", "effects": [...], "parts": null, "transitions": [...]}`), then save as above. The page is empty or will not load: stop it, start it again, and if it is still empty run `~/AVS-Codex/tools/doctor.sh`.
+**Picker trouble.** The page saved nothing and they tell you their picks in chat ("Pill captions, Title Card and flash"): write them to `styles/picks.json` yourself in the same shape (`{"mode": "mix", "captionStyle": "pill", "effects": [...], "parts": null, "transitions": [...]}`), then save as above. The page is empty or will not load: stop it, start it again, and if it is still empty run `~/AVS-Codex/tools/doctor.sh`.
 
-The Picker offers 8 caption styles (Lines, Punch, Two-Font, One Word, Big Word, Pill, Editorial, Steps), 20 effects, 6 transitions and 4 font pairs. In the Picker, the member can also turn on "Choose where in your video each effect may go", tick the effect, then press Start, Middle or End on it.
+The Picker offers 8 caption styles (Lines, Punch, Two-Font, One Word, Big Word, Pill, Editorial, Steps), 18 effects, 6 transitions and 4 font pairs. In the Picker, the member can also turn on "Choose where in your video each effect may go", tick the effect, then press Start, Middle or End on it.
 
 ### 9.4 Styles from reels they like
 
@@ -601,7 +602,7 @@ If the member asks what Coach Chris will say, know its rules so you do not contr
 - Never suggests sudo, or deleting, moving or renaming anything inside `~/AVS-Codex`, or editing AVS's own files by hand. The only removal is the uninstall, and only when they ask.
 - Talks: answer first, short, one recommendation, direct, warm, plain. No em dashes or semicolons. Asks at most one clarifying question. Never promises results, views, leads or income.
 - When something breaks, asks once for three things (what they were doing, the exact error text or a screenshot, their Mac chip), gives the single most likely fix first, then the next. Install takes 20 to 40 minutes, the test video adds 10 to 15 minutes, setting the look a few more, longer on an Intel Mac. A first step for almost any install problem is "run ~/AVS-Codex/tools/doctor.sh and fix what it says is missing". A Codex account, plan or billing problem goes to Anthropic's support. A bug the guide does not cover after two tries goes in the AdCamp community with the error text or a screenshot.
-- Advice it gives on choices: effects 2 to 4 that fit what they say (Big Number or Pie for numbers, Giant Number or List Tracker or Receipt for lists, Keycaps or Comment Box for a keyword). Color Natural or Bright and Clean for everyday posts, Warm for friendly and local, Moody or Cinematic for a story or big moment. Looks: Clean Talk everyday, Big Energy fast and punchy, Soft Story stories and trust, Show and Tell teaching or an ad with numbers or a list, their own look from reels beats all four once they have one.
+- Advice it gives on choices: effects 2 to 4 that fit what they say (Pie for shares, Giant Number or List Tracker or Receipt for lists, Comment Box for a keyword). Color Natural or Bright and Clean for everyday posts, Warm for friendly and local, Moody or Cinematic for a story or big moment. Looks: Clean Talk everyday, Big Energy fast and punchy, Soft Story stories and trust, Show and Tell teaching or an ad with numbers or a list, their own look from reels beats all four once they have one.
 
 ---
 
