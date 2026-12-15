@@ -9,3 +9,13 @@ To show proof, use the member's real screenshots in engine/public/proof. Pass `-
     [{"kind":"page-scroll","src":"proof/example.png","source":"Member supplied page","box":[30,80,480,240],"in":90,"out":180}]
 
 Use page-scroll, live-markup or highlighter on the exact spoken point. Check text legibility, privacy and the accuracy of every visible claim. Use `node scripts/review_frames.cjs NAME 90 135 179` with the actual frames. Inspect the draft in motion, including the return to the face and the final CTA. Repeat the storyboard, sound and approval checks after changes. A successful final already produces the matching versioned phone copy and caption.
+
+## Companion artwork for a series
+
+When a creator requests custom thumbnails for a series, repeat this step automatically after each approved episode in that series. Keep the storyboard covers, their picks and the video first frame independent. A companion pick applies only to the separate JPEG. Keep existing paid ad and captions-only restrictions.
+
+Review the approved cut, the creator's visual reference and any selected still. Identify one specific visual detail the episode delivers. Keep the established type hierarchy, portrait style and series marker. Vary the palette using this episode's subject or brand when permitted. Check names and numbering. Use original local frames and approved assets. Keep private material local. Use image generation only when available and authorized for those inputs. If unavailable, compose with local artwork or report what is missing. Never present generated artwork as a literal screenshot.
+
+Create three separate vertical designs. A (Signature) follows the reference and simplifies secondary details. B (Concept) makes the episode detail part of the lettering or scene and directs the speaker's gaze or gesture toward it. C (Curiosity) pairs a short truthful hook with one clear object and a larger expression. Check each face, claim, text, crop and contrast. A palette swap alone is insufficient.
+
+From engine, run `python3 scripts/series_covers.py FOLDER --art A.png B.png C.png` with three finished portrait images and a fresh folder beside the video. Inspect the resulting 1080 × 1920 files and Comparison.jpg at phone size. Show the comparison in A, B, C order and recommend one. After the creator chooses, run `python3 scripts/series_covers.py FOLDER --pick b --video FINAL.mp4` with their actual letter and final video path. Verify the matching -Cover.jpg and deliver both links. Preserve prior versions. On Windows use `avs run series_covers.py` with the same arguments and absolute paths.
