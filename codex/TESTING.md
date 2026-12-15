@@ -31,3 +31,16 @@ The frame suite registers temporary compositions and restores Root.tsx. Run it a
 - Treat a printed gap whose first frame exceeds its last as unavailable. The dynamic caption accent follows the current brand serif unless explicitly overridden.
 - The shipped music offset is 14 LU. The mixer's fallback when the field is absent is 16 LU. The standalone repeat checker takes an external beat list. The Codex readback uses its phrase detector directly on the aligned cut.
 - The source supports 22 non-transition effect fixtures including older configurations. Keep them all in the validator tests. The six transition styles use their own join timing.
+
+## Editing and approval
+
+After the sample install test, run these checks from engine in a disposable copy.
+
+```bash
+python3 ../codex/test_readback.py
+python3 ../codex/test_changes.py
+python3 ../codex/test_carousel.py
+AVS_DISPOSABLE_TEST=1 python3 ../codex/test_pages.py
+```
+
+Test a first-take override and a stumble trim with test_cut.py. Compare readback.py with the raw take table before signing off. Check words behind the head, caption placement, effect timing, grade and sound via test_changes.py and the motion and mix checks. Request alternative versions of one storyboard section and select cover B. Confirm the old approval can no longer render. Approve only the bundled sample in automation.
