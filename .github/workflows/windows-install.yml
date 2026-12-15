@@ -1,0 +1,69 @@
+name: windows-install
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex-preview]
+    paths:
+      - '.github/workflows/windows-install.yml'
+      - '.github/ci/**'
+      - 'tools/avs*.py'
+      - 'bootstrap.ps1'
+      - 'avs.cmd'
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/codex-preview'
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy AVS to a folder with a space, like C:\Users\Jane Doe\AVS
+        shell: cmd
+        run: robocopy . "%RUNNER_TEMP%\Jane Doe\AVS" /E /XD .git .github /NFL /NDL /NJH /NJS /NP & if %ERRORLEVEL% LSS 8 exit /b 0
+      - name: bootstrap, every setup step, the checkup (Windows PowerShell 5.1)
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\ci\install.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-install
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/doctor.txt
+            ${{ runner.temp }}/size.txt
+            ${{ runner.temp }}/Jane Doe/AVS/runtime/steps.log
+            ${{ runner.temp }}/Jane Doe/AVS/runtime/logs
+            ${{ runner.temp }}/Jane Doe/AVS/runtime/env.json
+            ${{ runner.temp }}/Jane Doe/AVS/engine/out/setup-check.png
+            ${{ runner.temp }}/smoke.txt
+            ${{ runner.temp }}/smoke-again.txt
+            ${{ runner.temp }}/Jane Doe/AVS/engine/out/sample.mp4
+            ${{ runner.temp }}/Jane Doe/AVS/engine/out/sample-phone.mp4
+            ${{ runner.temp }}/Jane Doe/AVS/engine/qa/sample/stills/sheet.png
+            ${{ runner.temp }}/Jane Doe/AVS/engine/qa/sample/storyboard
+            ${{ runner.temp }}/Jane Doe/AVS/engine/script/sample-scene-map.md
+            ${{ runner.temp }}/Jane Doe/AVS/engine/script/sample-takes.md
+            ${{ runner.temp }}/Jane Doe/AVS/engine/script/word-timings
+            ${{ runner.temp }}/Jane Doe/AVS/engine/qa/sample/seams.json
+  windows-planted-failures:
+    if: github.ref == 'refs/heads/codex-preview'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy AVS
+        shell: cmd
+        run: robocopy . "%RUNNER_TEMP%\Plant\AVS" /E /XD .git .github /NFL /NDL /NJH /NJS /NP & if %ERRORLEVEL% LSS 8 exit /b 0
+      - name: a failing step fails, as seen from Windows PowerShell 5.1
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\ci\planted.ps1
+  windows-arm-stop:
+    if: github.ref == 'refs/heads/codex-preview'
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: the bootstrap stops with one plain sentence on an ARM PC
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\ci\arm-stop.ps1
