@@ -1,3 +1,13 @@
+# AdCamp Video System · Codex preview
+
+**Developer testing only.** This branch is testing the Mac installer and diagnostics. For the member release use [the Claude edition](https://github.com/Distinguished-Creative-Co/adcamp-video-system/tree/main).
+
+Use a fresh copy of this branch in ~/AVS-Codex on a test account. Run `bash install.sh --list`, then `bash install.sh --all` and `bash tools/doctor.sh`. The preview installs its own avs-preview skill in ~/.agents/skills. Keep the two installations separate. The Claude maintenance commands are disabled in this copy.
+
+The original documentation below describes the stable edition. Ignore its setup instructions in this branch.
+
+---
+
 # AdCamp Video System
 
 Turn a phone video of you talking into a finished, captioned vertical video for Reels, Shorts, TikTok

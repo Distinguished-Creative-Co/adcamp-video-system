@@ -1,4 +1,6 @@
 #!/bin/bash
+echo "This Claude maintenance command is disabled in the Codex preview." >&2
+exit 1
 # Update AdCamp Video System to a new version, keeping your reels, brand, music, styles and settings.
 #   ~/AVS/tools/update.sh --latest                         the newest version, straight from GitHub
 #   ~/AVS/tools/update.sh ~/Downloads/AVS-<version>.zip    a version you downloaded

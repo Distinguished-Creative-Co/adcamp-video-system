@@ -1,4 +1,6 @@
 #!/bin/bash
+echo "This Claude maintenance command is disabled in the Codex preview." >&2
+exit 1
 # First run after installing AVS from the Claude Code Plugins panel: copy it into ~/AVS.
 #   bash <plugin root>/tools/plugin_setup.sh
 #

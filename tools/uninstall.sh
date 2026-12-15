@@ -1,4 +1,6 @@
 #!/bin/bash
+echo "This Claude maintenance command is disabled in the Codex preview." >&2
+exit 1
 # Remove AdCamp Video System: the ~/AVS folder (runtime, engine, your reels) and the Claude Code
 # skill. Your finished videos in engine/out are copied to ~/Desktop/AVS-videos first
 # unless you pass --delete-videos. Nothing outside these two places was ever installed.

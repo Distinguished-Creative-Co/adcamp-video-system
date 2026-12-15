@@ -1,7 +1,7 @@
 #!/bin/bash
 # AdCamp Video System installer (macOS, Apple Silicon or Intel). No sudo, no Homebrew needed.
 #
-#   ./install.sh --step <name> [options]     run ONE step (Claude Code runs them in order, narrating each)
+#   ./install.sh --step <name> [options]     run ONE step (Codex runs them in order, narrating each)
 #   ./install.sh --all [options]             run every step in order
 #   ./install.sh --list                      print the steps with their download sizes
 #
@@ -19,9 +19,9 @@
 #   browser  the headless Chrome the renderer draws with                     (~175 MB)
 #   brand    write engine/src/brand.json        --accent '#RRGGBB' --sans <name> --serif <name> [--handle @you --name 'Your Name' --avatar photo.jpg]
 #   env      write runtime/env.sh (the paths every script loads)
-#   skill    install the Claude Code skill "avs"   [--skill-dir DIR, default ~/.claude/skills]
+#   skill    install the Codex preview skill "avs-preview"   [--skill-dir DIR, default ~/.agents/skills]
 #
-# Everything lives in this folder (~/AVS). tools/uninstall.sh removes it.
+# Everything lives in this folder (~/AVS-Codex). The preview skill lives separately.
 set -euo pipefail
 
 RE="$(cd "$(dirname "$0")" && pwd)"
@@ -31,7 +31,9 @@ ARCH="$(uname -m)"                      # arm64 | x86_64
 NODE_VERSION="22.23.3"
 UV_VERSION="0.12.22"
 PY_VERSION="3.12"
-SKILL_DIR="$HOME/.claude/skills"
+SKILL_DIR="$HOME/.agents/skills"
+[ "$RE" != "$HOME/AVS" ] || { echo "Use a separate folder for the Codex preview."; exit 1; }
+[ ! -L "$RT" ] || { echo "The preview needs its own runtime."; exit 1; }
 ACCENT=""; SANS=""; SERIF=""; HANDLE=""; NAME=""; AVATAR=""; STEP=""; ALL=0
 
 while [ $# -gt 0 ]; do
@@ -51,7 +53,13 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-mkdir -p "$RT/bin" "$RT/dl" "$RT/models"
+export TMPDIR="$RT/tmp" XDG_CACHE_HOME="$RT/cache" XDG_CONFIG_HOME="$RT/config"
+export npm_config_cache="$RT/npm-cache" UV_TOOL_DIR="$RT/uv-tools" UV_PYTHON_BIN_DIR="$RT/bin"
+export MPLCONFIGDIR="$RT/matplotlib" NUMBA_CACHE_DIR="$RT/numba" PYTHONDONTWRITEBYTECODE=1
+export PIP_CACHE_DIR="$RT/pip" XDG_DATA_HOME="$RT/data" UV_NO_CONFIG=1
+# Keep libraries that ignore XDG paths (including ONNX Runtime) inside AVS.
+export HOME="$RT/home"
+mkdir -p "$HOME" "$TMPDIR" "$RT/bin" "$RT/dl" "$RT/models"
 export PATH="$RT/node/bin:$RT/bin:$PATH"
 export UV_PYTHON_INSTALL_DIR="$RT/python" UV_CACHE_DIR="$RT/uv-cache"
 export HF_HOME="$RT/models/hf" TORCH_HOME="$RT/models/torch"
@@ -67,7 +75,7 @@ say(){ printf '\n\033[1;33m▸ %s\033[0m\n' "$*"; }
 die(){ printf '\033[1;31m  FAILED\033[0m %s\n' "$*"; exit 1; }
 fetch(){ curl -fL --retry 3 --progress-bar -o "$2" "$1" || die "download failed: $1"; }
 
-node_ok(){ command -v node >/dev/null 2>&1 && [ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 20 ]; }
+node_ok(){ command -v npm >/dev/null && command -v npx >/dev/null && command -v node >/dev/null 2>&1 && [ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 20 ]; }
 ffmpeg_ok(){ command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1 \
   && ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libvpx-vp9 && ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libx264; }
 
@@ -133,19 +141,22 @@ step_uv(){
 
 step_python(){
   say "python: Python ${PY_VERSION} (private to AVS)"
+  if [ -x "$RT/bin/python3" ] && "$RT/bin/python3" -c 'import sys;assert sys.version_info[:2]==(3,12)'; then ok "Python already installed"; return; fi
   uv python install "$PY_VERSION" --no-bin >/dev/null   # no shortcut in ~/.local/bin: everything stays in this folder
-  local py; py="$(uv python find "$PY_VERSION")"
+  local py; py="$(uv python find --managed-python "$PY_VERSION")"
   ln -sf "$py" "$RT/bin/python3"
   ok "$("$RT/bin/python3" --version) at runtime/bin/python3"
 }
 
 step_venv(){
   say "venv: speech-to-text and word alignment libraries ($REQ)"
+  if cmp -s "$ENG/scripts/$REQ" "$RT/.speech-lock" && "$RT/whisperx/bin/python" -c 'import whisperx, torch, faster_whisper' 2>/dev/null; then ok "speech libraries already installed"; return; fi
   [ -x "$RT/whisperx/bin/python" ] || uv venv "$RT/whisperx" --python "$PY_VERSION" >/dev/null
   uv pip install --python "$RT/whisperx/bin/python" -r "$ENG/scripts/$REQ"
   "$RT/whisperx/bin/python" -c "import whisperx, torch, faster_whisper; print('whisperx ok, torch', torch.__version__)" \
     || die "the speech libraries did not import"
   uv cache clean >/dev/null 2>&1 || true   # the download cache is ~1 GB and never needed again
+  cp "$ENG/scripts/$REQ" "$RT/.speech-lock"
   ok "speech libraries installed in runtime/whisperx"
 }
 
@@ -162,7 +173,9 @@ step_npm(){
 step_models(){
   say "models: speech (faster-whisper base + small) and word alignment (wav2vec2)"
   [ -x "$RT/whisperx/bin/python" ] || die "run the venv step first"
-  "$RT/whisperx/bin/python" - <<'PY'
+  if cmp -s "$RE/codex/speech.sha256" "$RT/.models.sha256" && (cd "$RT/models" && shasum -a 256 -c "$RE/codex/speech.sha256" >/dev/null 2>&1); then ok "models already installed"; return; fi
+  "$RT/whisperx/bin/python" "$RE/codex/fetch_models.py"
+  HF_HUB_OFFLINE=1 "$RT/whisperx/bin/python" - <<'PY'
 import torch
 from faster_whisper import WhisperModel
 for m in ('base', 'small'):
@@ -171,13 +184,14 @@ import whisperx
 whisperx.load_align_model(language_code='en', device='cpu'); print('  word-alignment model ready')
 whisperx.load_model('base', 'cpu', compute_type='int8'); print('  voice-activity model ready')
 PY
+  cp "$RE/codex/speech.sha256" "$RT/.models.sha256"
   ok "models cached in runtime/models"
 }
 
 step_ytdlp(){
   say "ytdlp: the downloader that brings in reels you like, to build a style from them"
   local v="2026.08.19" sum="0f192b7ec147ab6288885d6351d9ab67367640029b4377576ef46dd79cf7b202"
-  if [ -x "$RT/bin/yt-dlp" ]; then ok "yt-dlp $("$RT/bin/yt-dlp" --version 2>/dev/null) already in runtime/bin"; return; fi
+  if [ -x "$RT/bin/yt-dlp" ] && [ "$(shasum -a 256 "$RT/bin/yt-dlp" | cut -c1-64)" = "$sum" ]; then ok "yt-dlp $v already in runtime/bin"; return; fi
   fetch "https://github.com/yt-dlp/yt-dlp/releases/download/$v/yt-dlp_macos" "$RT/dl/yt-dlp"
   [ "$(shasum -a 256 "$RT/dl/yt-dlp" | cut -d' ' -f1)" = "$sum" ] || { rm -f "$RT/dl/yt-dlp"; die "the yt-dlp download did not pass its checksum, so it was not used"; }
   mv "$RT/dl/yt-dlp" "$RT/bin/yt-dlp"; chmod +x "$RT/bin/yt-dlp"
@@ -187,12 +201,14 @@ step_ytdlp(){
 step_cutout(){
   say "cutout: MediaPipe (cuts you out of the frame for words behind you and Lights Down, Apache-2.0)"
   [ -x "$RT/matte/bin/python" ] || uv venv "$RT/matte" --python "$PY_VERSION" >/dev/null   # its own venv: it wants numpy 1.x
-  uv pip install --python "$RT/matte/bin/python" "mediapipe==0.10.21"
+  if ! "$RT/matte/bin/python" -c 'import mediapipe; assert mediapipe.__version__=="0.10.21"' 2>/dev/null; then
+    uv pip install --python "$RT/matte/bin/python" "mediapipe==0.10.21"
+  fi
   "$RT/matte/bin/python" -c "import mediapipe" || die "MediaPipe did not import"
   local m="$RT/models/mediapipe/selfie_multiclass_256x256.tflite"
   mkdir -p "$RT/models/mediapipe"
   if [ ! -f "$m" ] || [ "$(shasum -a 256 "$m" | cut -c1-64)" != "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0" ]; then
-    fetch "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite" "$m"
+    fetch "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite" "$m"
     [ "$(shasum -a 256 "$m" | cut -c1-64)" = "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0" ] || die "the cutout model failed its checksum"
   fi
   uv cache clean >/dev/null 2>&1 || true
@@ -201,7 +217,11 @@ step_cutout(){
 
 step_browser(){
   say "browser: the headless Chrome the renderer draws frames with"
-  ( cd "$ENG" && npx remotion browser ensure >/dev/null )
+  [ -x "$ENG/node_modules/.bin/remotion" ] || die "run the npm step first"
+  for browser in "$ENG"/node_modules/.remotion/chrome-headless-shell/mac-*/*/chrome-headless-shell; do
+    if [ -x "$browser" ]; then ok "renderer browser already installed"; return; fi
+  done
+  ( cd "$ENG" && ./node_modules/.bin/remotion browser ensure >/dev/null )
   ok "renderer browser ready"
 }
 
@@ -255,9 +275,11 @@ PY
 step_env(){
   say "env: runtime/env.sh"
   local nodedir; nodedir="$(dirname "$(command -v node)")"
-  cat > "$RT/env.sh" <<EOF
+  cat > "$RT/env.tmp" <<EOF
 # written by install.sh: every AVS script loads this
 export AVS_HOME="$RE"
+export XDG_CACHE_HOME="$RT/cache" TMPDIR="$RT/tmp" MPLCONFIGDIR="$RT/matplotlib"
+export NUMBA_CACHE_DIR="$RT/numba" npm_config_cache="$RT/npm-cache" UV_CACHE_DIR="$RT/uv-cache"
 export PATH="$nodedir:$RT/bin:\$PATH"
 export AVS_PYTHON="$RT/whisperx/bin/python"
 export AVS_MATTE_PYTHON="$RT/matte/bin/python"
@@ -268,29 +290,29 @@ export UV_PYTHON_INSTALL_DIR="$RT/python"
 export PYANNOTE_METRICS_ENABLED=0
 export HF_HUB_DISABLE_TELEMETRY=1
 EOF
+  if cmp -s "$RT/env.tmp" "$RT/env.sh"; then rm "$RT/env.tmp"; ok "environment already installed"; return; fi
+  mv "$RT/env.tmp" "$RT/env.sh"
+  touch "$RT/.local-pages"
   ok "runtime/env.sh written"
 }
 
 step_skill(){
-  # the skill this package replaced (found by its folder and title) would answer "make a reel" too: it goes to the Trash
-  if grep -qs "Distinguished Vertical Editor" "$SKILL_DIR/dve/SKILL.md"; then
-    mkdir -p "$HOME/.Trash" && mv "$SKILL_DIR/dve" "$HOME/.Trash/dve-skill-$(date +%Y%m%d-%H%M%S)"
-    ok "moved an older video skill to the Trash, so only AVS answers \"make a reel\". It can be put back from the Trash, and no videos were touched"
-  fi
-  # an update from an older AVS runs ITS update script, which only knows the old steps but always ends here:
-  # anything a newer version added is filled in from this step
+  [ -x "$RT/bin/python3" ] || die "run the python step first"
   [ -x "$RT/bin/yt-dlp" ] || step_ytdlp
-  if [ -f "$RT/.via-plugin" ]; then
-    say "skill: comes from the AVS plugin"
-    # an older copy from a zip or prompt install would answer "make a reel" twice
-    grep -qs "AdCamp Video System" "$SKILL_DIR/avs/SKILL.md" && rm -rf "$SKILL_DIR/avs"
-    ok "the plugin provides the skill. In a NEW Claude Code session, say: make a reel"
-  else
-    say "skill: Claude Code skill \"avs\" -> $SKILL_DIR/avs"
-    mkdir -p "$SKILL_DIR/avs"
-    cp "$RE/skills/avs/SKILL.md" "$SKILL_DIR/avs/SKILL.md"
-    ok "skill installed. In a NEW Claude Code session, say: make a reel"
+  local dest="$SKILL_DIR/avs-preview"
+  [ ! -L "$dest" ] || die "refusing to replace a linked skill"
+  if [ -e "$dest" ] && ! grep -Fxq "$RE" "$dest/.avs-preview-root"; then
+    die "a different preview owns this skill"
   fi
+  mkdir -p "$dest"
+  printf '%s\n' "$RE" > "$dest/.avs-preview-root"
+  if cmp -s "$RE/codex/SKILL.md" "$dest/SKILL.md"; then
+    ok "Codex preview skill already installed"
+  else
+    cp "$RE/codex/SKILL.md" "$dest/SKILL.md"
+    ok "Codex preview skill installed"
+  fi
+  printf '%s\n' "$dest" > "$RT/.codex-skill"
   # AVS's own cue sounds arrived in an update: switch on any role that is empty, once. A role you turn
   # off afterwards (null) stays off, because "_sfx_offered" remembers this already happened.
   "$RT/bin/python3" - "$ENG/sounds.json" <<'PY' || true
