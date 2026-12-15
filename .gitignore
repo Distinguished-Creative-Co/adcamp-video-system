@@ -1,0 +1,18 @@
+# Local installs and work created during a session
+/runtime/
+/inbox/*
+/engine/node_modules/
+/engine/archive/
+/engine/carousels/
+/engine/inputs/
+/engine/out/
+/engine/qa/
+/engine/script/
+/engine/public/host/
+/engine/public/inserts/
+/engine/public/proof/
+/engine/src/methodology/reels/
+/engine/styles/*
+/engine/sounds/music/
+__pycache__/
+.DS_Store

@@ -2,16 +2,24 @@
 # AdCamp Video System install test: builds the included sample clip in the Clean Talk starter look and renders it,
 # previews it in a second look (Big Energy), then checks the tools (draft, saved styles, the Picker, carousels,
 # joined clips, beat versions, three covers, Lights Down, the pages beside the chat). Takes 10 to 15 minutes (longer on Intel). Safe to run again.
-#   ~/AVS/tools/smoke_test.sh
+#   ~/AVS-Codex/tools/smoke_test.sh
 # The sample is a real reel its owner already approved, so this test approves its own previews.
 # Your own reels always wait for YOUR approval.
 case "${1:-}" in -h|--help) sed -n '2,/^[^#]/p' "$0" | sed -n 's/^# \{0,1\}//p'; exit 0;; esac   # --help: the usage, nothing else
 set -euo pipefail
 RE="$(cd "$(dirname "$0")/.." && pwd)"
 ENG="$RE/engine"
-[ -f "$RE/runtime/env.sh" ] || { echo "error: AVS is not installed. Run ~/AVS/install.sh"; exit 1; }
+[ -f "$RE/runtime/env.sh" ] || { echo "error: AVS is not installed. Run ~/AVS-Codex/install.sh"; exit 1; }
 . "$RE/runtime/env.sh"
+export HOME="$RE/runtime/home"
 cd "$ENG"
+# Refuse to overwrite member work. Only the isolated install check owns these names.
+if [ ! -f "$RE/runtime/.sample-test" ]; then
+  for file in out/sample*.mp4 src/methodology/reels/sample*.config.ts styles/install-check* carousels/install-check script/sample.txt; do
+    [ ! -e "$file" ] || { echo "error: existing work uses the sample name"; exit 1; }
+  done
+  touch "$RE/runtime/.sample-test"
+fi
 RAW="samples/sample.mp4"
 say(){ printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 ready(){ grep -q '^\*\*Status: READY' "script/$1-scene-map.md" || { echo "error: the $1 preview is not ready, see script/$1-scene-map.md"; exit 1; }; }

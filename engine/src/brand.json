@@ -1,5 +1,5 @@
 {
-  "_about": "Your brand, used by every look. accent: your brand color (key words, hook titles, numbers, buttons). sans: your main font (hanken, inter, montserrat, dmsans or poppins). serif: your second font for key words (playfair, instrument, dmserif or fraunces). handle, name, avatar: your follow card. To change any of it, tell Claude.",
+  "_about": "Your brand, used by every look. accent: your brand color (key words, hook titles, numbers, buttons). sans: your main font (hanken, inter, montserrat, dmsans or poppins). serif: your second font for key words (playfair, instrument, dmserif or fraunces). handle, name, avatar: your follow card. To change any of it, tell Codex.",
   "accent": "#F7C715",
   "sans": "hanken",
   "serif": "playfair",

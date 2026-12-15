@@ -300,8 +300,11 @@ step_skill(){
   [ -x "$RT/bin/python3" ] || die "run the python step first"
   [ -x "$RT/bin/yt-dlp" ] || step_ytdlp
   local dest="$SKILL_DIR/avs-preview"
-  [ ! -L "$dest" ] || die "refusing to replace a linked skill"
-  if [ -e "$dest" ] && ! grep -Fxq "$RE" "$dest/.avs-preview-root"; then
+  case "$dest" in /*) ;; *) die "the skill needs an absolute path";; esac
+  for item in "$dest" "$dest/SKILL.md" "$dest/.avs-preview-root" "$RT/.codex-skill"; do
+    [ ! -L "$item" ] || die "refusing to replace a linked skill"
+  done
+  if [ -e "$dest" ] && [ "$(cat "$dest/.avs-preview-root" 2>/dev/null || true)" != "$RE" ]; then
     die "a different preview owns this skill"
   fi
   mkdir -p "$dest"

@@ -3,7 +3,7 @@
 You DRIVE this engine through its scripts. Never hand-edit engine source to make one video work, and never change a
 script, tool or setting to get past a failure, not one number (a batch size, a timeout, a model). Never offer that as a
 choice either. A step that runs out of memory stops there: the skill's out-of-memory line says what to tell the person.
-The skill `avs` sequences the work; these are the rules it relies on.
+The skill `avs-preview` sequences the work; these are the rules it relies on.
 
 ## Hard rules
 1. A reel = `src/methodology/reels/<name>.config.ts` + one `<Reel .../>` line in `Root.tsx`
@@ -63,4 +63,4 @@ The skill `avs` sequences the work; these are the rules it relies on.
   `scripts/retime_reel.py <name> --from <backup>`, then `--preview` again (the skill has the full steps).
 - Face framed wrong: set `"faceX"` / `"faceY"` in the config to the corrected anchor and preview again. Never
   `--regen` a filled config (it discards every choice).
-- Anything installed wrong: `~/AVS/tools/doctor.sh`.
+- Anything installed wrong: `~/AVS-Codex/tools/doctor.sh`.

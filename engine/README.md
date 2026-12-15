@@ -1,7 +1,7 @@
 # AdCamp Video System (engine folder)
 
 Phone video + script in, finished 1080x1920 vertical video out, in your own look (a starter look or your own style).
-You don't run anything here by hand: in Claude Code, say "make a reel from my inbox".
+You don't run anything here by hand: in Codex, say "make a reel from my inbox".
 
 | Folder | What's in it |
 |---|---|

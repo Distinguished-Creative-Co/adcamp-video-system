@@ -42,4 +42,20 @@ grep -q checksum "$tmp/log"
 [ ! -e runtime/dl/ffmpeg.zip ]
 expect 1 bash tools/doctor.sh
 grep -Fq 'run: ~/AVS-Codex/install.sh --step ytdlp' "$tmp/log"
+mkdir -p codex "$HOME/.agents/skills/avs-preview"
+cp "$root/codex/SKILL.md" codex/
+ln -s /usr/bin/true runtime/bin/python3
+ln -s /usr/bin/true runtime/bin/yt-dlp
+skill="$HOME/.agents/skills/avs-preview"
+echo foreign > "$skill/.avs-preview-root"
+expect 1 bash install.sh --step skill
+grep -qx foreign "$skill/.avs-preview-root"
+echo "$PWD" > "$skill/.avs-preview-root"
+echo protected > "$HOME/AVS/original"
+ln -s "$HOME/AVS/original" "$skill/SKILL.md"
+expect 1 bash install.sh --step skill
+grep -qx protected "$HOME/AVS/original"
+unlink "$skill/SKILL.md"
+expect 0 bash install.sh --step skill
+cmp codex/SKILL.md "$skill/SKILL.md"
 echo 'Offline installer checks passed.'
