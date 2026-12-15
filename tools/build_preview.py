@@ -28,7 +28,7 @@ for key in git('ls-files','-z').decode().split('\0'):
         require(key=='engine/samples/sample.mp4' or key.startswith(('engine/picker/','engine/sounds/sfx/')),key)
     if p.suffix.lower() in ('.py','.sh','.tsx','.ts','.mjs','.md','.json','.txt','.ps1','.html') and key!='CREDITS.md':
         s=p.read_text()
-        require(s.strip() and not re.search(r'/Users/(?!first[.]last)|[.]venv/|[\w.-]+@[\w.-]+[.](com|net|org)\b',s,re.I),key)
+        require(s.strip() and not re.search(r'/[U]sers/(?!first[.]last)|[.]venv/|[\w.-]+@[\w.-]+[.](com|net|org)\b',s,re.I),key)
         if key in ('README.md','START-HERE.md','inbox/README.md','whats-new.json') or key.startswith(('engine/picker/','coach/')):
             require(not re.search(r'\b(Studio|Minimal|Hype)\b',s),key)
             for n in re.findall(r'\b(\d+) (?:effects|of them|on your start page)\b',s):
