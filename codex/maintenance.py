@@ -98,7 +98,7 @@ def managed(rel):
     if parts[1]=='styles':
         return len(parts)==4 and parts[2] in STARTERS and parts[3] in ('style.md','style.json')
     if parts[1]=='sounds':
-        return parts[2]=='sfx'
+        return len(parts)==4 and parts[2]=='sfx'
     if len(parts)==2:
         return parts[1] in ('CLAUDE.md','README.md','package.json','package-lock.json','remotion.config.ts','styles.json','tsconfig.json')
     return parts[1] in ('src','scripts','samples','luts','picker') and 'reels' not in parts and '__pycache__' not in parts
@@ -114,7 +114,7 @@ def update(arg,tmp):
     files=[]
     for f in src.rglob('*'):
         rel=f.relative_to(src)
-        if not managed(rel) or not f.is_file():
+        if not f.is_file() or not managed(rel):
             continue
         dst=ROOT/rel
         if f.resolve()!=f or dst.resolve()!=dst:
