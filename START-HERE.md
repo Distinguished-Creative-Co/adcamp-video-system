@@ -50,6 +50,8 @@ storyboard in your browser with a note box for each part.
 Write what you want changed and press Done, or tell Codex in the chat. When it looks right, say "render it" and it makes the
 finished video. Nothing is ever posted for you.
 
+Slow Zoom gently moves closer while you talk. Turn it on in your video setup or save it with a mix in the Picker. It starts off. You can also say “Add slow zooms” or “Take the slow zoom off.”
+
 ## Not right? Say this
 
 Tell Codex what to change in plain words, with a time from the draft when it helps. These all work:

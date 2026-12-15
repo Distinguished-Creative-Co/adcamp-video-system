@@ -141,12 +141,15 @@ if (cfg && at < 0) {
   else console.log(`  (${base} has no clear stretch for a screenshot effect: validator checks skipped)`);
 } else if (cfg) {
   const good = [
+    { kind: 'live-markup', mark: { shape: 'arrow', x: 100, y: 400, w: 300, h: 60 } },
     { kind: 'page-scroll', focus: { x: 40, y: 900, w: 700, h: 300 }, push: true },
     { kind: 'page-scroll' },
     { kind: 'live-markup', mark: { shape: 'circle', x: 60, y: 110, w: 500, h: 70 }, push: false },
     { kind: 'highlighter', mark: { x: 60, y: 246, w: 600, h: 36 }, push: true, markAt: 20 },
   ];
   const bad = [
+    [{ kind: 'live-markup', mark: { shape: 'arrow', x: 680, y: 400, w: 380, h: 60 } }, 'arrow would be clipped'],
+    [{ kind: 'live-markup', mark: { shape: 'arrow', x: 100, y: 10, w: 300, h: 60 } }, 'arrow would be clipped'],
     [{ kind: 'page-scroll', focus: { x: 40, y: 1500, w: 700, h: 300 } }, 'focus must be a part of the screenshot'],
     [{ kind: 'page-scroll', focus: { x: -5, y: 10, w: 100, h: 50 } }, 'focus must be a part of the screenshot'],
     [{ kind: 'page-scroll', focus: { x: 10, y: 10, w: 0, h: 50 } }, 'focus must be a part of the screenshot'],

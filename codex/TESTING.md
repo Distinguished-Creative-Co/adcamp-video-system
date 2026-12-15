@@ -44,3 +44,16 @@ AVS_DISPOSABLE_TEST=1 python3 ../codex/test_pages.py
 ```
 
 Test a first-take override and a stumble trim with test_cut.py. Compare readback.py with the raw take table before signing off. Check words behind the head, caption placement, effect timing, grade and sound via test_changes.py and the motion and mix checks. Request alternative versions of one storyboard section and select cover B. Confirm the old approval can no longer render. Approve only the bundled sample in automation.
+
+## Slow Zoom
+
+Run in a disposable engine immediately after the sample, with no previous Picker selection. Use the Chrome Headless Shell path inside node_modules/.remotion. Both pages submit genuine loopback requests.
+
+```bash
+export AVS_DISPOSABLE_TEST=1
+node ../codex/test_switch.mjs node_modules/.remotion/chrome-headless-shell/*/*/chrome-headless-shell
+python3 ../codex/test_slow_zoom.py
+node scripts/test_motion.mjs sample
+```
+
+The browser controls and saved styles use slowPush. Do not apply a second camera plan. The 6% ceiling, short takes, reset at cuts, conflict checks and clipping near screenshot edges are covered by the motion suite.

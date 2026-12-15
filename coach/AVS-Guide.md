@@ -46,6 +46,8 @@ Every video comes out in your look. You set it once at install on your style boa
 
 Want one a little different? Say so ("calmer captions", "white words with my color on the key ones", "less movement") and Codex saves your own version of it. Or build a look from reels you love (Your own styles, below). You can also ask for a second version of any video in another look, which is handy for testing two versions of an ad.
 
+Slow Zoom gently moves closer while you talk. Turn it on in your video setup or save it with a mix in the Picker. It starts off. You can also say “Add slow zooms” or “Take the slow zoom off.”
+
 ## The Picker
 
 If you're not sure what you want, tell Codex "open the picker". A page opens in your browser with every starter look, caption look, effect, transition and font pair. Hover over a card, or press its play button, to watch it on a sample video. Your own saved styles are listed too, without a preview. Click a card to pick it.

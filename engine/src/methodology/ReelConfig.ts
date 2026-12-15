@@ -1,5 +1,6 @@
 import type { DisplayFont } from '../components/vc/fonts';
 import brand from '../brand.json';
+import { markReach } from './layout';
 /**
  * THE CONTRACT. Every short is one ReelConfig in src/methodology/reels/<name>.config.ts,
  * rendered by the one engine (VerticalReel.tsx). Nothing per video lives anywhere else.
@@ -522,6 +523,14 @@ export const validateReel = (c: ReelConfig): void => {
     // the camera push aims at a region of the screenshot: it has to be a real part of it
     const inShot = (r: { x: number; y: number; w: number; h: number } | null, W: number, H: number) =>
       !!r && typeof r === 'object' && [r.x, r.y, r.w, r.h].every((v) => typeof v === 'number' && Number.isFinite(v)) && r.w > 0 && r.h > 0 && r.x >= 0 && r.y >= 0 && r.x + r.w <= W && r.y + r.h <= H;
+    if (e.kind === 'live-markup' && e.mark?.shape === 'arrow') {
+      // Match the 760x520 card minus its side padding and source line in Effects.tsx.
+      const scale = Math.min(720 / e.w, 450 / e.h);
+      const m = e.mark;
+      const bounds = markReach('arrow', m.x * scale, m.y * scale, m.w * scale, m.h * scale);
+      if (!inShot(m, e.w, e.h) || !inShot(bounds, e.w * scale, e.h * scale))
+        fail(id, `effect ${i}: the arrow would be clipped. Move the mark away from the screenshot edge.`);
+    }
     if (e.kind === 'page-scroll' && e.focus !== undefined && !inShot(e.focus, e.w, e.h)) fail(id, `effect ${i}: page-scroll focus must be a part of the screenshot (x, y, w, h inside its ${e.w}x${e.h})`);
     if ((e.kind === 'page-scroll' || e.kind === 'live-markup' || e.kind === 'highlighter') && e.push !== undefined && typeof e.push !== 'boolean') fail(id, `effect ${i}: ${e.kind} push is true or false`);
     // markAt counts frames from the effect's own start (default 14), never a frame of the whole reel
