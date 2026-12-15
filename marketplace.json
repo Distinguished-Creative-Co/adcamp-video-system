@@ -7,12 +7,12 @@
   "plugins": [
     {
       "name": "avs",
-      "version": "2.2.4",
+      "version": "2.2.5",
       "description": "Turns a phone video of you talking, plus your script, into a finished, captioned vertical video (Reels, Shorts, TikTok, Meta ads) on your own Mac.",
       "source": {
         "source": "archive",
-        "sha256": "fb9da3e862a6a347e25007fb083f196fd03b2974bdfe264c8f9c025484a84c73",
-        "url": "https://github.com/Distinguished-Creative-Co/adcamp-video-system/releases/download/v2.2.4/AVS-2.2.4-plugin.zip"
+        "sha256": "d57f77dcb2717cf5c255e4558ae8916fa6a3333eea17516c99e8bcd3d12fafd2",
+        "url": "https://github.com/Distinguished-Creative-Co/adcamp-video-system/releases/download/v2.2.5/AVS-2.2.5-plugin.zip"
       }
     }
   ]

@@ -57,8 +57,8 @@ https://raw.githubusercontent.com/Distinguished-Creative-Co/adcamp-video-system/
 Set up AVS
 ```
 
-If you have the zip instead (`AVS-2.2.4.zip`), put it in Downloads and say "Install AdCamp Video System from
-~/Downloads/AVS-2.2.4.zip into ~/AVS, then follow ~/AVS/INSTALL.md".
+If you have the zip instead (`AVS-2.2.5.zip`), put it in Downloads and say "Install AdCamp Video System from
+~/Downloads/AVS-2.2.5.zip into ~/AVS, then follow ~/AVS/INSTALL.md".
 
 Claude walks you through everything, shows you your name in four font pairs so you can pick, makes a test video,
 helps you set your look, then gets you straight into your first video.
@@ -90,6 +90,8 @@ Tell Claude what to change in plain words, with a time from the draft when it he
 - "Move the big words behind my head up." (Or down.)
 - "Take out the effect at 0:15." Or "Move it to when I say ___."
 - "Less zooming."
+- "Add slow zooms." (Or "take the slow zoom off".) The video you're on only.
+- "Slow zoom in every video." (Or "stop using slow zoom in every video".)
 - "Make the music quieter." (Or louder.)
 - "Turn off the pop sounds." (Or any other sound effect.)
 - "Make the colors warmer." (Or brighter, moodier, more cinematic.)

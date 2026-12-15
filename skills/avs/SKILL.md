@@ -173,6 +173,33 @@ takes the place of "beside the chat"). "Put it beside the chat again": `rm ~/AVS
      AVS-videos folder on your Desktop first. Want to keep your music or footage? I can copy them out first."
   3. Ask them to type REMOVE, then `~/AVS/tools/uninstall.sh --yes`. Installed from the Plugins panel: tell them to
      remove AdCamp Video System in Plugins too.
+- "Add slow zooms", "give it some movement", "take the slow zoom off": `python3 scripts/start_page.py remember --reel
+  <name> --slow-zoom on` (or `off`). This video only: the next start page still opens on their last start-page pick
+  (or their look's setting), and a look saved with Slow Zoom keeps it. It puts Slow Zoom on the video now: each wide
+  part gets one slow move (in on one part, back out on the next), close shots stay still, and the tighter framing on
+  every other shot, the quick zoom at the start and any zooms on key words (Big Energy) come off, so the slow move is
+  the only camera. Off puts back the camera the video had before (after a change of look since, that look's own
+  camera). The start page's own Slow Zoom pick is remembered for the next start page in that look, like the color. It prints `SLOW ZOOM ON` with the parts it held still and why (a close shot, words behind
+  them, a Lights Down or a Snap Zoom): pass on a held close shot in one line if they asked about that part. `SLOW ZOOM
+  NONE` means no part could move, so nothing changed. Tell them why in one line from its reason, for a close shot "You're
+  close to the camera the whole way through this video, so Slow Zoom leaves it as it is. It only moves the wider parts." No
+  new draft then. Otherwise
+  `--preview` and a fresh draft. "Close shot" to a member is "a part where you're already close to the camera". Never say "shot" or "framing" to them.
+- "Slow zoom in every video", "always use slow zoom": their look gets it. A starter look in force (no look of their own):
+  first `python3 scripts/my_styles.py new "<their name> Look" --like <slug>` and `my_styles.py default "<their name>
+  Look"`. Then `python3 scripts/my_styles.py slowzoom "<their look>" on` (add `--reel <name>` with a video in progress,
+  then `--preview`). That one command sets `"zooms": "slow"`, the `feel` line and `style.md`, puts it on the video, and
+  makes the next start page in that look open on Slow Zoom. Never edit those by hand. Say: "Done. Every video in <look>
+  now gets Slow Zoom. It takes the place of the quick zoom at the start, the slightly closer look on every other
+  cut, and any zooms on key words. Parts where you're already close to the camera stay still. Your start page opens
+  on Slow Zoom, and picking Still camera there keeps it off for your next videos."
+- "Stop using slow zoom in every video", "no more slow zoom": `python3 scripts/my_styles.py slowzoom "<their look in
+  force>" off` (add `--reel <name>` with a video in progress, then `--preview`). It puts `"zooms"` back to the look's
+  own (key words for a Big Energy copy, else none), takes the words out of `feel` and `style.md`, takes it off the
+  video, and the next start page opens on Still camera. `SLOWZOOM NOTHING SAVED` (a starter look): say "Slow Zoom wasn't saved in your look." then
+  what its `Changed:` names, in plain words ("I took it off this video, and your next start page opens on Still camera
+  now."), or for `Nothing changed` "Your next start page already opens on Still camera." "had no Slow Zoom saved" (their
+  own look): "Slow Zoom wasn't saved in your look. Your next start page opens on Still camera." Otherwise: "Done. Your videos go back to <look>'s own camera, starting with this one."
 - "Make it moodier", "a warmer color", "more cinematic": `python3 scripts/start_page.py remember --reel <name> --color
   <key>` with one of the keys in `luts/luts.json` (natural, bright, warm, cool, soft-film, moody, cinematic). It sets
   the color on the video (the grade runs on its own at `--preview`), keeps it through any later restyle, and the next
@@ -205,7 +232,8 @@ takes the place of "beside the chat"). "Put it beside the chat again": `rm ~/AVS
    `{"db": {}, "user": {}, "comments": {}}`, icon "play". It's one page for every video: keep its URL in
    `qa/start/url.txt` and republish it for each new video. Say the start line. The page opens filled in from last
    time (or from their look the first time): caption style, effects, the script box (with the inbox script in it),
-   regular post or paid ad, and music.
+   Slow Zoom on or off (off unless their look has it or they turned it on last time), regular post or paid ad, and
+   music. Their Slow Zoom pick goes on with the restyle in step 1 (`start_page.py apply`).
    - No script in the inbox: transcribe in the background while they pick, so the topic is known:
      `"$AVS_PYTHON" scripts/word_align_x.py "<video>" --fast --model small`.
    - **Start** arrives in this chat as a comment, "Start my video: ...". Read their picks with ArtifactData (load it
@@ -394,7 +422,9 @@ part of the edit, not one of the 20 effects, so they can still go in, except whe
   bars), only on joins listed in `public/host/<name>-cut.json` (`videoJoins` x 30). Their look already placed its own.
 - **Cut and framing (automatic):** every join is a J-cut (the next sentence's voice starts 6 frames before its
   picture), boundaries snap onto any cuts already in a pre-edited clip, and full-screen shots alternate a wide and a
-  1.2x tighter framing at each join (`"framing": {"tight": 1.2}` in the config, remove it for one framing).
+  1.2x tighter framing at each join (`"framing": {"tight": 1.2}` in the config, remove it for one framing). With Slow
+  Zoom on (`qa/<name>/slow-zoom.json`), `scripts/slow_zooms.py` writes `"zooms"` instead, one framing, and every
+  `--preview` rebuilds it for the cut as it is, so never edit those zooms by hand: turn it off instead.
 - **Music**: the track they picked is already pinned (`"music"` and `"musicStart"`, set by `find_music.py`). A track
   plays only on a reel it's pinned to, so no pick means no music.
 
@@ -443,7 +473,7 @@ Their answer, as a comment on the board or in the chat:
   movement"): if their own look already exists (a second tweak), edit it in place, else
   `python3 scripts/my_styles.py new "<their name> Look" --like <slug>`. Change that style's `style.json` (captionStyle,
   look, zooms, transitions, effects_allowed, and for less movement `zooms` "none", `framing` null and `open`
-  {"scale": 1.0}) and its `style.md` to match, its `feel` line too (the board reads it), and `my_styles.py default
+  {"scale": 1.0}, for slow movement in every video `my_styles.py slowzoom "<their name> Look" on`, never `zooms` by hand) and its `style.md` to match, its `feel` line too (the board reads it), and `my_styles.py default
   "<their name> Look"`. Show it: at setup, `python3 scripts/make_style.py sample "<their name> Look" --force` then
   the preview steps and a draft of `sample-<slug>` in the chat, then `python3 scripts/style_board.py --keep-clip
   "<their name> Look" out/drafts/sample-<slug>-DRAFT.mp4` so the board plays it; with a video in progress, restyle
@@ -502,7 +532,7 @@ Then read `styles/picks.json`. Fonts picked (`fonts` not null):
   A name they already use: the command stops and says so. Ask "Replace your <name> look, or pick another name?" and
   only on a replace, add `--replace`.
   It becomes the default only if they had none. Confirm in one sentence: "Saved as <name>: <captions> captions with
-  <effects>." using the names they saw in the Picker (`picker/catalog.json`: Two-Font, Giant Words, never the keys
+  <effects>." (with ", and Slow Zoom" when `PICKS SAVED` says slowzoom=on) using the names they saw in the Picker (`picker/catalog.json`: Two-Font, Giant Words, never the keys
   like dynamic or giant-captions). Add "It's your default now." only when the command says so. When it isn't (they
   already had one) and they asked to switch, ask "Make it your default?" (yes: `my_styles.py default "<name>"`), then,
   with a video in progress, the redo question from "Their look" on its own. At setup, show the mix as "Their look"
@@ -563,7 +593,7 @@ their saved styles. Don't map it onto the nearest built-in style. Every command 
    barlowcond or a brand sans; case upper/lower/none; size 40-220; color and keyColor #RRGGBB; outline
    0-12; shadow soft/hard/none; plate dark/none; y 300-1460; motion pop/rise/cut, money #RRGGBB for dollar amounts in
    that color, off unless set), `look.backText` (font,
-   color, outline), `grade`, `framing` ({"tight": 1.0-1.25}), `zooms` (keys/none/keep), `backText` and
+   color, outline), `grade`, `framing` ({"tight": 1.0-1.25}), `zooms` (keys/slow/none/keep), `backText` and
    `cover` (keep/drop), `transitions` ({"first_join": "flash", "every_join": ...}: flash, whip, zoom,
    spin, iris, bars), `music` and `sfx` (false turns them off), `sources` (link, what was taken), and `feel`: one
    plain line on what this look is (it was copied from the starter, and "what styles do I have" reads it out).
@@ -574,7 +604,7 @@ their saved styles. Don't map it onto the nearest built-in style. Every command 
 6. **Dial it in, then save it:** their notes go into the reel config. When they're happy:
    `python3 scripts/my_styles.py save "<style>" --from-reel <name>-<slug>` (it takes the captions, type and color,
    grade, framing and sounds). Notes about zooms, transitions, the hook title or the cover go into the style's
-   `style.json` yourself (`zooms`: keys or none, `transitions`, `hook_title`, `cover`), and into `style.md` in plain
+   `style.json` yourself (`zooms`: keys, slow or none, `transitions`, `hook_title`, `cover`), and into `style.md` in plain
    words, so the next video gets them too, and update `feel` if the look changed. It becomes the default only if they don't have one yet (the command says
    so). Then say the style-saved line from "What the member hears". When it did not become the default, ask once:
    "Make it your default, so every video comes out in it?" (yes: `python3 scripts/my_styles.py default "<style>"`).
@@ -740,6 +770,8 @@ one change: make it, then `--preview` and a fresh draft.
   config, `"faceX": <new X>,` and `"faceY": <new Y>,` (from a fresh gridded still), then `--preview` again and a fresh
   draft. Do the same in each style version's config.
 - "Music comes in late": raise `"musicStart"`.
+- "Too much zooming" with Slow Zoom on: turn it off (`start_page.py remember --reel <name> --slow-zoom off`), never
+  delete its zooms by hand (the next preview puts them back). Otherwise:
 - "Too much zooming": in a look with zoom punches, delete some entries from `"zooms"` (or, for every video, set
   `"zooms": "none"` in their own copy of the look). Any look: the open punch-in is `"open": {"scale": ...}` (1.0 for
   none) and the tighter framing on every other take is `"framing"` (remove it for one framing). Then `--preview`.

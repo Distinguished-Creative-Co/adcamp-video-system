@@ -37,6 +37,11 @@
       <p class="note">Pick any. They play where your shots change.</p>
       <div class="grid" id="transitions" aria-labelledby="h-tr"></div>
     </section>
+    <section class="pick-sec" aria-labelledby="h-cam">
+      <h2 id="h-cam">Camera</h2>
+      <p class="note">Slow Zoom moves the camera slowly in on one part of your video and back out on the next, for a little life in a calm video. It takes the place of the quick zoom at the start, the slightly closer look on every other cut, and any zooms on key words. Parts where you're already close to the camera stay still. Switched on here, it's saved in this look, so every video in it starts with Slow Zoom on. Picking Still camera on a video's start page keeps it off from then on.</p>
+      <label class="switch"><input type="checkbox" id="slowzoom"> Slow Zoom</label>
+    </section>
   </div>
 
   <section class="pick-sec" aria-labelledby="h-fonts">
@@ -126,7 +131,7 @@
       var fx = chosen('effects'), tr = chosen('transitions');
       ok = !!S.captionStyle;
       t = ok ? 'Captions: ' + nameOf('captions', S.captionStyle) : 'Pick a caption style';
-      sub = (fx.length ? fx.length + ' effect' + (fx.length > 1 ? 's' : '') : 'No effects') + ', ' + (tr.length ? tr.length + ' transition' + (tr.length > 1 ? 's' : '') : 'no transitions');
+      sub = (fx.length ? fx.length + ' effect' + (fx.length > 1 ? 's' : '') : 'No effects') + ', ' + (tr.length ? tr.length + ' transition' + (tr.length > 1 ? 's' : '') : 'no transitions') + ($('slowzoom').checked ? ', slow zoom' : '');
     }
     if (S.fonts) sub = (sub ? sub + '. ' : '') + 'Fonts: ' + nameOf('fonts', S.fonts);
     $('sum').innerHTML = esc(t) + (sub ? '<small>' + esc(sub) + '</small>' : '');
@@ -145,7 +150,7 @@
     var body = { mode: S.mode, fonts: S.fonts };
     if (S.mode === 'style') body.style = S.style;
     else {
-      body.captionStyle = S.captionStyle; body.effects = chosen('effects'); body.transitions = chosen('transitions');
+      body.captionStyle = S.captionStyle; body.effects = chosen('effects'); body.transitions = chosen('transitions'); body.slowZoom = $('slowzoom').checked;
       if (S.partsOn) {
         var parts = {};
         body.effects.forEach(function (k) { var p = S.parts[k] || {}; var l = ['hook', 'middle', 'end'].filter(function (x) { return p[x]; }); if (l.length) parts[k] = l; });
@@ -209,6 +214,7 @@
       var c = $('captions-' + p.captionStyle); if (c) { c.checked = true; pick('captions', p.captionStyle, true); }
       (p.effects || []).forEach(function (k) { var i = $('effects-' + k); if (i) { i.checked = true; pick('effects', k, true); } });
       (p.transitions || []).forEach(function (k) { var i = $('transitions-' + k); if (i) { i.checked = true; pick('transitions', k, true); } });
+      $('slowzoom').checked = p.slowZoom === true;
     } else {
       var want = (p && p.style) || st.default;
       var s = want && $('styles-' + want); if (s) { s.checked = true; pick('styles', want, true); }
@@ -226,6 +232,7 @@
 
   $('t-style').addEventListener('click', function () { setMode('style'); });
   $('t-mix').addEventListener('click', function () { setMode('mix'); });
+  $('slowzoom').addEventListener('change', summary);
   $('partsw').addEventListener('change', function () { S.partsOn = this.checked; $('fxsec').classList.toggle('partson', S.partsOn); });
   $('save').addEventListener('click', save);
 })();

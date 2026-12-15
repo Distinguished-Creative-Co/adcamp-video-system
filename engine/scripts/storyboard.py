@@ -120,7 +120,12 @@ def what_moves(cfg, bt):
             out.append('%s%s at %s' % (label, (' (%s)' % detail) if detail else '', tc(e['in'])))
     for z in cfg.get('zooms') or []:
         if a <= z.get('at', -1) < b:
-            out.append('%s at %s' % ('Camera pushes in' if z.get('scale', 1) > 1 else 'Camera eases back out', tc(z['at'])))
+            if z.get('dur', 0) > 4:   # a slow zoom (scripts/slow_zooms.py): one slow move over the part
+                out.append('%s from %s' % ('Slow zoom in' if z['scale'] > z.get('from', 1) else 'Slow zoom back out', tc(z['at'])))
+            elif z.get('from') is not None and z['from'] == z['scale']:
+                continue   # a hold: the camera stays where it is
+            else:
+                out.append('%s at %s' % ('Camera pushes in' if z.get('scale', 1) > 1 else 'Camera eases back out', tc(z['at'])))
     if a == 0 and (cfg.get('cover') or {}).get('title'):
         out.append('Cover title (what shows before it plays): "%s"' % cfg['cover']['title']
                    + (', with "%s" behind you' % cfg['cover']['back'] if cfg['cover'].get('back') else ''))

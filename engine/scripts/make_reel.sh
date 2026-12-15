@@ -228,6 +228,7 @@ say "     seam check: stray sound or dead air at cut joins, head and tail"
 python3 scripts/verify_seams.py "$NAME" || echo "  seam check FAILED: see qa/${NAME}/seams.json (the scene map will say NOT READY)"
 say "4/5  config -> $CFG"
 if [ -n "$FACE" ]; then python3 scripts/gen_reel_config.py "$NAME" --face "$FACE" $REGEN $PAID; else python3 scripts/gen_reel_config.py "$NAME" $REGEN $PAID; fi
+python3 scripts/slow_zooms.py "$NAME" --if-on   # Slow Zoom follows the cut as it is now (a re-cut moves the parts)
 say "5/5  scene map -> $MAP"
 python3 scripts/scene_map.py "$NAME" || true   # also checks the keyword and writes script/${NAME}-post.md
 node scripts/test_layout.mjs "$NAME" || true
